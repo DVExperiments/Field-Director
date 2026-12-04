@@ -19,3 +19,13 @@ Production contains Plan (editable storyboard) and Shoot (focused capture queue)
 - Home scene cards open the corresponding Shoot Mode scene; quick tools open existing modules. No project data schema or storage-key changes.
 - Deploy every file, including `ui.js`, `ui.css` and `sw.js`. The v8 shell cache retains the v5 photographic cache. Photo previews still require successful loading/caching of the original remote photographs.
 - Tested the inlined app in Chromium at a 390 × 844 viewport with simulated local storage: Home, scene navigation, capture, Plan, Library, Tools and Light Lab. Live URL navigation was blocked in this environment, so real hosting, camera permissions, remote photographs and offline service worker behaviour remain unverified.
+
+## v9 — reusable project library
+
+- Home → My projects opens the browser-local library. Create a blank project or reuse the CrossFit NAS template. Existing v8 production is migrated on first launch; its old storage snapshot is retained.
+- Each project independently stores its storyboard, scenes, capture flags, camera assignments and exposure, brief, interviews and production log. New projects copy the current camera inventory, but subsequent changes are project-specific.
+- Draft, in progress and completed are organisational statuses. Finish warns about missing essential shots; completed projects remain editable and can be reopened. Duplicate plan copies planning data and resets captures, interviewees and production notes/takes.
+- Back up one project or the whole library; importing v4–v8 storyboard-format project backups or v9 library backups creates separate copies. No cloud sync. Storage quota and browser data clearing can affect persistence. Export regularly, especially if using uploaded reference photos.
+- Deploy all files including projects.js and sw.js. Reload online to update the offline cache before going offline.
+
+Validation: JavaScript syntax checks and Chromium mobile-size DOM tests using injected app HTML and simulated localStorage passed for creating a blank project, adding/editing a shot, saving independent project records, switching back to NAS, finishing and duplicating a project, and generic interview/brief screens. Live navigation is restricted in the test environment; real browser persistence across refresh, migration on the deployed site, service worker behaviour, photo delivery and physical-device testing remain to be verified.
