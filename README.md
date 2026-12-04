@@ -13,3 +13,9 @@ Open from Home, Camera, Lighting, or the shot inspector. HTTPS is required for p
 
 ## v7 unified production workflow
 Production contains Plan (editable storyboard) and Shoot (focused capture queue). Both use the same board and existing local-storage key. Mark captured advances to another outstanding shot in the selected scene; Next remaining does not mark a shot complete. Missing essential shots are computed across the whole plan. Previous coverage navigation is consolidated into Production. Existing Light Lab and library remain available. Browser/device testing is still required.
+
+## v8 — Mobile studio redesign
+- Reference-inspired near-black palette, coral actions, rounded cards, swipeable production scenes and a floating four-tab navigation. Desktop retains a sidebar.
+- Home scene cards open the corresponding Shoot Mode scene; quick tools open existing modules. No project data schema or storage-key changes.
+- Deploy every file, including `ui.js`, `ui.css` and `sw.js`. The v8 shell cache retains the v5 photographic cache. Photo previews still require successful loading/caching of the original remote photographs.
+- Tested the inlined app in Chromium at a 390 × 844 viewport with simulated local storage: Home, scene navigation, capture, Plan, Library, Tools and Light Lab. Live URL navigation was blocked in this environment, so real hosting, camera permissions, remote photographs and offline service worker behaviour remain unverified.
