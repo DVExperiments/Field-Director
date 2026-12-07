@@ -1,21 +1,29 @@
-# Field Director v10 — Tester edition
+# Field Director v11 — Production dashboard and gear
 
-## Deploy
-Upload every file and the assets directory to the root of the existing GitHub Pages repository, including `sharing.js`, `projects.js`, `ui.css` and `sw.js`. Keep the same website URL to retain existing browser-local projects. Export a backup before updating. New browsers start with an empty project library. Existing v9 projects (including an existing NAS shoot) remain intact; no workout plan is offered as a new-project template. Delete old projects from My Projects if desired. Deleting the last project returns to first-run setup.
+Deploy the contents of this folder at the root of your GitHub Pages repository. Keep the same URL to preserve browser-saved projects. Export your projects before upgrading. This is a static, local-first application; no account or backend is needed.
 
-## Create a production
-On first launch, enter a project name or choose Import plan. New projects open a blank storyboard. Add scenes, choose Add shots to browse photographic references and add multiple shots, or create a custom shot by entering a description and selecting a shot type. The library has Back and Done controls; adding a reference saves it immediately. Edit a shot to assign a camera, change record/edit duration, notes, priority, or reference. Camera profiles are editable through Camera desk. Nikon D5600 is included as an optional profile, not the fresh user's default camera. Verify rates for other cameras.
+## Getting started
+- On a fresh browser, create a blank project or import a Field Director plan. No workout template is created.
+- The current project selector on Home, Storyboard, Shot List and Shoot Mode switches between independent saved productions. The Projects button opens the project manager, including create, finish, reopen, duplicate, delete and backups.
+- Home includes a prominent Shot List shortcut, duration comparison, capture totals, brief, scene overview, assigned gear and quick tools.
+- Set the **target final video duration** in Client Brief (seconds). A new project has no target until entered. Older projects retain their existing duration value; review it against the actual brief. The dashboard and storyboard compare the sum of planned edit durations against this target. The recording total is separate and excludes setup and retakes. Overlapping or alternative clips mean the edit total is an estimate, not a guarantee of coverage.
 
-## Share with the crew
-Production → Share / import → Download plan file creates a compact `.fdplan.json` file. Send it via email or messaging. Share file uses the operating system share sheet where supported, otherwise downloads the file. The export contains the brief, storyboard, scenes, shot settings, camera profiles and interview questions. Capture flags, interviewee tracking and production logs are omitted by default; enable Include capture progress to send those too. Custom photos are included by default and can be excluded to reduce file size. Library photo references are URLs/IDs, not embedded files. The current size is displayed before exporting.
+## Gear
+- Open the Gear tab to add reusable cameras, lenses, audio equipment, lighting, support gear and other items. Camera rates and lens specs are user supplied; verify physical compatibility and recording modes.
+- Existing projects seed the reusable camera inventory on first upgrade. Fresh browsers begin with no owned equipment. The unassigned camera placeholder remains available.
+- New projects inherit gear inventory. Existing projects retain independent equipment snapshots. Use **Use in project** to add/refresh equipment from the inventory; adding/editing an inventory entry also copies it to the currently open project. Other existing projects are not automatically changed. Removing gear from inventory does not delete prior project assignments.
+- Assign cameras, lenses and extra gear in the shot inspector. If a refreshed camera profile no longer supports a shot's frame rate, the shot is changed to its first supported rate and exposure settings cleared; check those shots before filming.
+- Choose colour grouping by Camera, Lens, Custom shot colour or None on Storyboard or Shot List. Gear colours are editable in the inventory or per project. The storyboard, sequence strip, list and capture queue reflect this choice, with names as well as colour cues.
+- New blank projects inherit the inventory's camera and lens records, but not previous shots or capture progress.
 
-The recipient opens Field Director on their own browser, selects Import plan (first-run, Projects, Home or Share screen) and chooses the file. Import creates a separate editable project rather than overwriting an existing production. Import also accepts previous storyboard JSON and project-library backups; invalid or unsupported files are rejected. Imported project/shot identifiers are newly generated. Import supports files up to 25 MB, subject to the browser's actual storage quota. A large image-heavy plan may exceed the quota even if below the file limit. Copies are not synced; send a revised file for subsequent handoffs. CSV and plain-text list are exports for external viewing, not editable Field Director import formats.
+## Handoff and saving
+Use Share plan to download a `.fdplan.json` file or use the native share sheet when supported. The recipient imports from Home, Projects or the first-run screen. Imported plans include project-specific gear, colour choices, duration target and shot assignments; they do not automatically add equipment to the recipient's personal gear inventory. The CSV storyboard and text shot list include gear details. Exported copies are independent; no live sync. Browser storage is local, and clearing site data deletes it. Project/library backups include project gear snapshots; reusable inventory itself is stored separately on the device.
 
-## Shoot
-Production includes Storyboard, Shot list, and Shoot mode, all backed by the same shot records. Shot list is a compact scene-grouped checklist with capture toggles, camera, FPS, record time, priority and filters. Download the text list for a lightweight external checklist. Shoot mode focuses on one shot at a time. Capture status is consistent across all views. Complete/reopen projects in My Projects.
+## Field tools
+- Storyboard, compact Shot List and Shoot Mode share the same shot records.
+- Shot Library: real Pexels photo references, source links and optional offline caching. Photos require a successful connection before offline use.
+- Light Lab: local phone camera preview and histogram; exposure calculations use user-provided or estimated EV/reference exposure, not calibrated light readings. Verify all settings on your actual camera.
+- Interviews, natural lighting guidance, production notes and backups remain available.
 
-## Light Lab and offline use
-Light Lab measures relative phone preview brightness, not calibrated absolute EV or lux. Enter a reference exposure, a manual EV or a rough lighting preset to calculate starting settings. Camera permissions need HTTPS. Apply settings manually on the camera and verify exposure/focus. Library photographs are sourced from Pexels (see PHOTO-SOURCES.md); open Library online and use Save photos for offline use. Images are not bundled. Test offline availability and camera access on the actual phone. Local project storage is not cloud-backed; export regularly and before clearing browser data.
-
-## Validation
-JavaScript syntax checks and Chromium mobile-size DOM tests with simulated localStorage and inline assets. Tested first-run empty library, blank project creation, library exit without adding, multi-add, custom shots, checklist capture consistency, plan download, import in a separate browser context, saved data restoration and deleting the last project. Live navigation blocked by environment; real GitHub Pages service-worker updates, physical-device camera permissions, native share sheet and photo delivery still require testing. No cloud sync or account system is included.
+## Release checks
+JavaScript syntax, ZIP integrity and mobile Chromium functional checks with inline assets and simulated browser storage: project creation, migration-compatible old project structure, multiple shot creation, checklist sync, project switching, duration calculation, gear creation and inheritance, camera/lens colour grouping, shot assignment, export/import into separate browser contexts and restoration from saved state. Live GitHub Pages, real browser storage behaviour, remote photos, phone camera permissions, native share and offline service worker still require physical-device validation.
