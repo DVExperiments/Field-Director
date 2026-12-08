@@ -22,3 +22,6 @@ Ten records have remote image references, nine inherited Photogear thumbnails an
 
 ## Extending
 `catalog-data.js` is a separate local dataset. The UI also accepts JSON imports containing an array or {"products": [...]}. Fields: name, category, kind (camera/lens/audio/lighting/support/other), brand, mount, spec, rates (array of supported app frame rates), url, image, photoSource, photoCredit, photoLicense, sourceType. Use distinct model names for lens mount variants, and use HTTPS source URLs. No guessed recording rates. Records deduplicate by normalized model name, not source URL. Imported data is kept in browser storage; existing starter entries take precedence. A mount filter is a search filter, not a guarantee of compatibility.
+
+### v14 image sources
+See catalog-photos.js for six Commons file pages, credits and CC BY-SA licence links. Thumbnails are resized previews. Automatic discoveries use Wikidata exact labels/aliases and P18, with Commons licence metadata; these are candidate references, not independently visually verified. Missing or ambiguous matches remain blank. Existing catalogue records and user data are preserved.
