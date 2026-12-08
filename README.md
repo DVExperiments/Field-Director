@@ -1,4 +1,4 @@
-# Field Director v11 — Production dashboard and gear
+# Field Director v12 — Visual gear catalogue
 
 Deploy the contents of this folder at the root of your GitHub Pages repository. Keep the same URL to preserve browser-saved projects. Export your projects before upgrading. This is a static, local-first application; no account or backend is needed.
 
@@ -7,6 +7,18 @@ Deploy the contents of this folder at the root of your GitHub Pages repository. 
 - The current project selector on Home, Storyboard, Shot List and Shoot Mode switches between independent saved productions. The Projects button opens the project manager, including create, finish, reopen, duplicate, delete and backups.
 - Home includes a prominent Shot List shortcut, duration comparison, capture totals, brief, scene overview, assigned gear and quick tools.
 - Set the **target final video duration** in Client Brief (seconds). A new project has no target until entered. Older projects retain their existing duration value; review it against the actual brief. The dashboard and storyboard compare the sum of planned edit durations against this target. The recording total is separate and excludes setup and retakes. Overlapping or alternative clips mean the edit total is an estimate, not a guarantee of coverage.
+
+## Visual gear catalogue (v12)
+- Gear → **Browse & add gear** opens a searchable product grid. Filter by equipment category, search by brand/model/specification, and tap Add to my gear. Review the prefilled profile and colour before saving. Already-added products are marked In my gear. Add manually remains available for older, custom or missing equipment.
+- This build has **10 starter product records** from public Photogear NZ listings (9 with retailer thumbnail URLs). The Nikon D5600 kit is a historical pre-loved listing without a verified thumbnail. This is not a complete, live or stock-verified catalogue. DSLR, mirrorless, cinema and action camera categories are kept separate; categories may be empty until populated. Search full Photogear website opens the retailer search when no local item matches.
+- Product photos are remote retailer thumbnails; first attempts request a larger CDN thumbnail, then fall back to the original source thumbnail. Missing photos are labelled, not replaced with a misleading generic product photo. Live image loading and offline image availability were not tested. Obtain Photogear's permission for public reuse of its images/catalogue before distributing a larger public catalogue.
+- To expand the catalogue, request an authorized Photogear product export with product titles, URLs, image URLs, and categories. Convert to the JSON schema below, then import using Gear → Browse & add gear → Import an expanded catalogue. Imported catalogue rows are stored locally and deduplicated by URL or name. This does not mark items as owned. The catalogued recording rates are only a starting point and must be reviewed; camera records without rates require manual entry before saving. Existing projects and inventory storage keys are unchanged.
+
+Example catalogue record (array of objects or `{"products":[...]}`):
+```json
+[{"name":"Example camera","category":"Mirrorless cameras","kind":"camera","url":"","image":"","spec":"Enter verified recording modes","rates":[24,25,30]}]
+```
+Allowed `kind`: camera, lens, audio, lighting, support, other. Allowed categories: DSLR cameras, Mirrorless cameras, Cinema cameras, Action cameras, Lenses, Audio, Lighting, Stabilisation, Power, Storage, Filters, Bags & cases, Rigs & accessories, Other. `url` must be a Photogear HTTPS product link (or blank); `image` must be HTTPS (or blank). The app validates the imported fields. For camera rates, use only 24,25,30,50,60,100,120,240, subject to the actual supported mode. Product source links and image URLs remain attached to inventory entries. The starter catalogue lives in gear-catalog.js. To distribute a larger common catalogue rather than requiring each tester to import it, incorporate an authorized export in that seed data before publishing.
 
 ## Gear
 - Open the Gear tab to add reusable cameras, lenses, audio equipment, lighting, support gear and other items. Camera rates and lens specs are user supplied; verify physical compatibility and recording modes.
