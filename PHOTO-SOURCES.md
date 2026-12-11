@@ -33,3 +33,20 @@ Stills for movement recipes demonstrate possible compositions only. Over-shoulde
 - Fashion & editorial: https://www.pexels.com/photo/30510433/
 - Long exposure & light trails: https://www.pexels.com/photo/27973791/
 - Light & shadow studies: https://www.pexels.com/photo/29339931/
+
+## Techniques v22
+- Lesson 1: https://www.pexels.com/photo/30039355/, https://www.pexels.com/photo/3768696/
+- Lesson 2: https://www.pexels.com/photo/896058/, https://www.pexels.com/photo/6221575/
+- Lesson 3: https://www.pexels.com/photo/2748715/, https://www.pexels.com/photo/12198920/
+- Lesson 4: https://www.pexels.com/photo/12198920/, https://www.pexels.com/photo/30039355/
+- Lesson 5: https://www.pexels.com/photo/12198920/, https://www.pexels.com/photo/8590611/
+- Lesson 6: https://www.pexels.com/photo/8875075/, https://www.pexels.com/photo/33604195/
+- Lesson 7: https://www.pexels.com/photo/32197366/, https://www.pexels.com/photo/29339931/
+- Lesson 8: https://www.pexels.com/photo/29881971/, https://www.pexels.com/photo/35491123/
+- Lesson 9: https://www.pexels.com/photo/39784187/, https://www.pexels.com/photo/12198920/
+- Lesson 10: https://www.pexels.com/photo/6550862/, https://www.pexels.com/photo/6221575/
+- Lesson 11: https://www.pexels.com/photo/27973791/, https://www.pexels.com/photo/31581935/
+- Lesson 12: https://www.pexels.com/photo/30039355/, https://www.pexels.com/photo/36775008/
+- Lesson 13: https://www.pexels.com/photo/2748715/, https://www.pexels.com/photo/33003462/
+- Lesson 14: https://www.pexels.com/photo/8590611/, https://www.pexels.com/photo/30510433/
+Independent references; settings and live delivery not verified.

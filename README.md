@@ -74,3 +74,6 @@ All 21 styles have individual guides with composition, light, equipment, creativ
 
 ## v21 Photography techniques
 New Creative Lab Techniques tab: 14 searchable lessons, interactive schematic diagrams and practice-plan links. No photo editing or upload. All diagrams work offline; illustrative, not calibrated simulations. Existing data identifiers unchanged.
+
+## v22 — Photographic techniques
+All 14 lessons have photo-led cards and two illustrative references per lesson; composition guide overlays and updated lighting diagrams. Photos reuse existing external Pexels references, not controlled exposure comparisons. No editing features added.
