@@ -80,3 +80,6 @@ All 14 lessons have photo-led cards and two illustrative references per lesson; 
 
 ## v23 — Equipment-aware practice planner
 Choose a camera and lens in Creative Lab / Practice, then set time, environment, light, goal and confirmed support/subject/night availability. Generate a plan or select exercises manually. Lens focal length and maximum aperture are parsed conservatively from inventory text; verify actual specifications and compatibility. Saved sessions retain tailored guidance, including in text and JSON exports. No changes to production projects or Darktable editing.
+
+## v24 — Portfolio studio
+Creative Lab now includes collection briefs, six reusable starters, a dated content plan with captions and filename sequencing, style exploration counts from completed practice exercises, and a creative reflection journal. Portfolio data lives in its own localStorage key; export/restore it separately. No photo processing, image storage or social media posting. Update the five changed files at the repository root. Photographic starters reuse existing Discover references.
