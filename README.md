@@ -89,3 +89,6 @@ Creative direction now saves to a visible read-only summary and appears in colle
 
 ## v24.2
 Optional collection moodboards (up to 12 Pexels references, notes, source links). Portfolio planning is now accessed from Journal; existing data and backups remain compatible. No image uploads or editing.
+
+## v25 — Darktable style workflow
+Editing Lab now includes My styles and recipe-linked storage of original Darktable-exported .dtstyle files. XML structure is checked, not module compatibility. All actual editing and testing remain in Darktable. No bundled presets: Darktable runtime and representative RAW files were unavailable. Download original copies before clearing browser storage. Recipe text exports include capture conditions, reference and style creation guidance.
