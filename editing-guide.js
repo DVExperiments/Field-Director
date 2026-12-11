@@ -12,15 +12,205 @@ const edModules={
  'crop':['Crop','aspect / crop handles','Try original ratio first, then 4:5 for a portrait-oriented social export.','Edges and negative space support the intended composition.','Avoid cropping so far that output resolution becomes inadequate.']
 };
 const edLooks=[
-['portrait','brightness(.83) contrast(1.26) saturate(.88)','Shadow definition','Tone equalizer: try −0.2 EV in dark zones; local contrast detail +5 points; global chroma −5 points only if needed.'],
-['rocket','contrast(1.12) saturate(.85) sepia(.13)','Warm highlights / cool surroundings','Color balance RGB: 4 ways shadow hue around 200° and highlight hue around 40°, with very low chroma.'],
-['coffee','grayscale(1) contrast(1.35)','Tonal separation','Color calibration: compare a B&W preset or gray channel mix; tone equalizer dark zones −0.2 EV, important midtones +0.2 EV.'],
-['portrait','brightness(1.04) saturate(.95)','Balanced portrait','Exposure: try +0.2 EV only if needed; color calibration neutral picker; avoid unnecessary grading.'],
-['coffee','brightness(.78) contrast(1.15) saturate(.65)','Muted environment','Tone equalizer: dark zones −0.2 EV; color balance RGB global chroma −5 to −10 points.'],
-['coffee','contrast(.85) sepia(.23) saturate(.8)','Soft warm tones','Color balance RGB: tiny global offset adjustment; warm highlight tint; add grain only after noise check.'],
-['coffee','contrast(1.15) saturate(1.08)','Controlled product detail','Tone equalizer: reduce reflection zones −0.2 EV if distracting; local contrast detail +5 points.'],
-['portrait','brightness(1.12) contrast(.82) saturate(.83)','Airy midtones','Tone equalizer: lift dark zones +0.2 EV; global chroma −5 points; reduce sigmoid contrast slightly if active.'],
-['rocket','grayscale(1) contrast(1.3)','Gritty tonal structure','Try B&W preset; local contrast detail +5–10 points; protect important midtones with tone equalizer.']];
+  {
+    "group": "Drama",
+    "photo": 8875075,
+    "capture": "Directional side light, dark background; expose for lit skin.",
+    "palette": [
+      "#111113",
+      "#624235",
+      "#bd8a63"
+    ],
+    "finish": "Skin remains realistic and the body separates from the dark background."
+  },
+  {
+    "group": "Cinema",
+    "photo": 18303540,
+    "capture": "Look for warm practical lights against cool surroundings.",
+    "palette": [
+      "#122e35",
+      "#478b8c",
+      "#da9a62"
+    ],
+    "finish": "Warm and cool regions read distinctly without orange skin."
+  },
+  {
+    "group": "Monochrome",
+    "photo": 39784187,
+    "capture": "Hard sunlight and repeating architectural shapes.",
+    "palette": [
+      "#0b0b0b",
+      "#747474",
+      "#eeeeee"
+    ],
+    "finish": "The composition reads as a clear arrangement of shapes, not a muddy grey image."
+  },
+  {
+    "group": "Natural",
+    "photo": 30039355,
+    "capture": "Soft window light and a neutral reference if possible.",
+    "palette": [
+      "#ebe5dc",
+      "#c9a48c",
+      "#75695e"
+    ],
+    "finish": "Skin and neutral objects look plausible; no strong creative tint."
+  },
+  {
+    "group": "Drama",
+    "photo": 12842668,
+    "capture": "Shoot fog or overcast woodland with layered depth.",
+    "palette": [
+      "#14251e",
+      "#52675b",
+      "#b2bdb1"
+    ],
+    "finish": "Forest layers remain visible and mist is not grey sludge."
+  },
+  {
+    "group": "Film",
+    "photo": 30135256,
+    "capture": "Choose textured surfaces, nostalgic objects and soft daylight.",
+    "palette": [
+      "#473c32",
+      "#ab8058",
+      "#e2c6a0"
+    ],
+    "finish": "Blacks are gently lifted, not washed out; grain feels intentional."
+  },
+  {
+    "group": "Commercial",
+    "photo": 9533168,
+    "capture": "Use a dark backdrop and controlled side reflections on glass or metal.",
+    "palette": [
+      "#101114",
+      "#45474c",
+      "#d0b27e"
+    ],
+    "finish": "Brand and material are legible, while the backdrop stays dark."
+  },
+  {
+    "group": "Natural",
+    "photo": 32197366,
+    "capture": "Use a white backdrop and broad soft light.",
+    "palette": [
+      "#f7f1ea",
+      "#e1c9bc",
+      "#b89b8b"
+    ],
+    "finish": "The result feels luminous rather than overexposed."
+  },
+  {
+    "group": "Monochrome",
+    "photo": 30526323,
+    "capture": "Look for expressive gestures and textured surroundings.",
+    "palette": [
+      "#222222",
+      "#8e8e8e",
+      "#d5d5d5"
+    ],
+    "finish": "The face is readable, the story comes first, and texture never overwhelms it."
+  },
+  {
+    "group": "Cinema",
+    "photo": 2748715,
+    "capture": "Photograph actual coloured signs and wet reflective surfaces at night.",
+    "palette": [
+      "#121c35",
+      "#164b9d",
+      "#d73545"
+    ],
+    "finish": "Neon colours stay distinct and signs retain detail."
+  },
+  {
+    "group": "Cinema",
+    "photo": 33604195,
+    "capture": "Use actual red lighting from one side, with dark surroundings.",
+    "palette": [
+      "#180d12",
+      "#7f1824",
+      "#ef4650"
+    ],
+    "finish": "Red remains intense but the lit face has visible detail."
+  },
+  {
+    "group": "Natural",
+    "photo": 33003462,
+    "capture": "Shoot near sunset with light from behind or the side.",
+    "palette": [
+      "#654632",
+      "#cc9554",
+      "#f4d5a0"
+    ],
+    "finish": "Warm light feels directional and natural, not a blanket orange filter."
+  },
+  {
+    "group": "Commercial",
+    "photo": 12198920,
+    "capture": "Find pink or pastel buildings under clear daylight.",
+    "palette": [
+      "#f4c5c8",
+      "#b2d8e5",
+      "#eae4d9"
+    ],
+    "finish": "Colours are light and clean, with clear geometric edges."
+  },
+  {
+    "group": "Monochrome",
+    "photo": 35491123,
+    "capture": "Shoot snow, fog or pale sand with a solitary dark subject.",
+    "palette": [
+      "#f3f3f3",
+      "#c7c7c7",
+      "#373737"
+    ],
+    "finish": "Most of the frame is bright; the isolated subject holds attention."
+  },
+  {
+    "group": "Drama",
+    "photo": 31581935,
+    "capture": "Capture stormy water safely from a sheltered viewpoint; look for real contrast.",
+    "palette": [
+      "#15232e",
+      "#536f80",
+      "#d3e0df"
+    ],
+    "finish": "White spray pops against dark water without clipping."
+  },
+  {
+    "group": "Cinema",
+    "photo": 35976808,
+    "capture": "Photograph a naturally warm horizon and cool sky at dusk.",
+    "palette": [
+      "#233f63",
+      "#ca6234",
+      "#f2b25c"
+    ],
+    "finish": "Blue and orange coexist with smooth gradients and no banding."
+  },
+  {
+    "group": "Commercial",
+    "photo": 8516167,
+    "capture": "Use a golden backdrop or warm reflection and black product styling.",
+    "palette": [
+      "#111111",
+      "#9a7133",
+      "#f3d78b"
+    ],
+    "finish": "Gold reads as metal, not yellow paint; product remains accurate."
+  },
+  {
+    "group": "Monochrome",
+    "photo": 896058,
+    "capture": "Shoot directional hard light with a clear athlete silhouette.",
+    "palette": [
+      "#151515",
+      "#777777",
+      "#e6e6e6"
+    ],
+    "finish": "Athlete stands out through tonal separation rather than colour."
+  }
+];
 const edProblems=[
 ['Orange or green skin','color white balance gym fluorescent orange green','color-calibration','Check a known neutral patch with CAT picker. If only one side of the face is tinted, mixed lighting is likely. Correct selectively rather than neutralising the entire scene.'],
 ['Noisy shadows','noise grain high iso speckles','denoise-profiled','Inspect at 100%. Enable profiled denoise, compare defaults, then increase strength cautiously. Avoid lifting severely underexposed shadows too far.'],

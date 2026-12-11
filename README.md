@@ -56,3 +56,6 @@ Creative data uses its own localStorage key (`field-director-creative-v1`). Expo
 ## v16 — Darktable Editing Lab expansion
 
 Nine existing recipes now include module control guidance, trial increments, common mistakes, and same-source JPEG look simulations. New searchable Module guide and Fix a photo sections, saved recipe filter, and interactive before/after wipe for user exports. Samples are illustrative browser effects, not actual RAW edits. See EDITING-SOURCES.md. Existing Creative Lab storage keys and recipe indices remain unchanged. Upload the update files including the assets directory to the repository root.
+
+## v17 — Curated Editing Lab
+18 distinct looks, six look families, unique Pexels references, capture conditions and success criteria. No browser editing or comparison uploads. Compare using Darktable snapshots. Existing recipe indices, favorites and notes remain; old completion checklists are archived in the local data and reset because instructions changed. Online references require a connection on first view.
