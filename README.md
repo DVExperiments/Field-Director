@@ -86,3 +86,6 @@ Creative Lab now includes collection briefs, six reusable starters, a dated cont
 
 ## v24.1 Portfolio refinement
 Creative direction now saves to a visible read-only summary and appears in collection forms. 24 searchable starter briefs cover all 21 styles, with suggested shot lists. Overview shows active collections and the next scheduled unpublished post. Collections and content plans support stage filtering and direct stage changes. Existing storage schema and identifiers are unchanged. Photo references reuse Discover imagery; network loading remains required initially.
+
+## v24.2
+Optional collection moodboards (up to 12 Pexels references, notes, source links). Portfolio planning is now accessed from Journal; existing data and backups remain compatible. No image uploads or editing.
