@@ -77,3 +77,6 @@ New Creative Lab Techniques tab: 14 searchable lessons, interactive schematic di
 
 ## v22 — Photographic techniques
 All 14 lessons have photo-led cards and two illustrative references per lesson; composition guide overlays and updated lighting diagrams. Photos reuse existing external Pexels references, not controlled exposure comparisons. No editing features added.
+
+## v23 — Equipment-aware practice planner
+Choose a camera and lens in Creative Lab / Practice, then set time, environment, light, goal and confirmed support/subject/night availability. Generate a plan or select exercises manually. Lens focal length and maximum aperture are parsed conservatively from inventory text; verify actual specifications and compatibility. Saved sessions retain tailored guidance, including in text and JSON exports. No changes to production projects or Darktable editing.
