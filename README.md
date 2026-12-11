@@ -65,3 +65,6 @@ Nine existing recipes now include module control guidance, trial increments, com
 - Discover cards now use curated photographic references instead of illustration-style placeholders.
 - Added direct links to the reference photo and broader example searches on Pexels.
 - Kept the workflow focused on practice sessions and Darktable guidance rather than in-app image editing.
+
+## v19 Discover expansion
+21 styles, 26 practice exercises, searchable Discover cards and related Darktable recipes. Existing indices and storage retained. New photo references are remote Pexels images.

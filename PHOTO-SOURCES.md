@@ -19,3 +19,17 @@ insert: https://www.pexels.com/photo/4464722/, https://www.pexels.com/photo/1537
 vertical: https://www.pexels.com/photo/19025672/, https://www.pexels.com/photo/35649991/
 
 Stills for movement recipes demonstrate possible compositions only. Over-shoulder examples are approximate rear/foreground perspectives. Images are not bundled because network download is unavailable in the build environment. Cache on the deployed site or upload your own reference.
+
+## v19 Discover references
+- Macro & miniature: https://www.pexels.com/photo/36775008/
+- Street monochrome: https://www.pexels.com/photo/32933048/
+- Astrophotography: https://www.pexels.com/photo/33664938/
+- Food & still life: https://www.pexels.com/photo/29465326/
+- Wildlife & behaviour: https://www.pexels.com/photo/16255955/
+- Reflections & distortion: https://www.pexels.com/photo/20802423/
+- Minimalism & negative space: https://www.pexels.com/photo/29881971/
+- Dance & performance: https://www.pexels.com/photo/6221575/
+- Automotive: https://www.pexels.com/photo/8590611/
+- Fashion & editorial: https://www.pexels.com/photo/30510433/
+- Long exposure & light trails: https://www.pexels.com/photo/27973791/
+- Light & shadow studies: https://www.pexels.com/photo/29339931/
