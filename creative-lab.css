@@ -9,3 +9,5 @@
 
 @media(min-width:750px){.cl-discover-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cl-discover-grid .cl-photo{aspect-ratio:4/3}.cl-discover-grid .cl-card small{color:#aeb3b8}.cl-discover-grid .cl-photo small{color:white}
+
+.cl-open-style{width:100%;margin:10px 0 4px}.cl-inspo-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.cl-inspo-gallery figure{margin:0;min-width:0}.cl-inspo-gallery figure:first-child{grid-column:1/-1}.cl-inspo-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:7px}.cl-inspo-gallery figure:first-child img{aspect-ratio:16/9}.cl-inspo-gallery img[hidden],.cl-inspo-gallery span[hidden]{display:none}.cl-inspo-gallery figcaption{font-size:11px;color:#aeb3b8;padding:5px 0}.cl-directions{display:flex;flex-wrap:wrap;gap:8px}.cl-directions div{padding:8px;border:1px solid #53634a;border-radius:5px;color:#c3d99a}.cl-inspo-ex{border-top:1px solid var(--line);padding:12px 0}.cl-inspo-ex button{margin-top:5px}

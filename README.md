@@ -68,3 +68,6 @@ Nine existing recipes now include module control guidance, trial increments, com
 
 ## v19 Discover expansion
 21 styles, 26 practice exercises, searchable Discover cards and related Darktable recipes. Existing indices and storage retained. New photo references are remote Pexels images.
+
+## v20 — Inspiration pages and Surprise Me
+All 21 styles have individual guides with composition, light, equipment, creative directions, existing exercises and Darktable links. Additional remote reference images reuse documented Pexels sources where available; astro and wildlife retain their single existing reference plus search links. Surprise Me filters by shooting time, environment, tripod, consenting people and night availability; camera/lens selections transfer to the practice planner. No storage migration or recipe changes.
