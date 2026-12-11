@@ -1,4 +1,17 @@
 const clStyles=[['Fitness & physique','Strength, form and directional light','fitness'],['Cinematic street','Atmosphere, colour and storytelling','street'],['Architecture','Geometry, symmetry and texture','architecture'],['Conceptual portraiture','Emotion, identity and symbolism','portrait'],['Abstract & detail','Make familiar objects unfamiliar','abstract'],['Experimental motion','Freeze or reveal time','motion'],['Commercial product','Controlled reflections and visual identity','product'],['Expressive landscapes','Power, isolation and natural patterns','nature'],['Documentary','Candid interactions and human stories','documentary']];
+
+const clStyleRefs=[
+  {photo:8875075,label:'Fitness & physique',credit:'Pexels reference',link:'https://www.pexels.com/photo/8875075/'},
+  {photo:2748715,label:'Cinematic street',credit:'Pexels reference',link:'https://www.pexels.com/photo/2748715/'},
+  {photo:12198920,label:'Architecture',credit:'Pexels reference',link:'https://www.pexels.com/photo/12198920/'},
+  {photo:33604195,label:'Conceptual portraiture',credit:'Pexels reference',link:'https://www.pexels.com/photo/33604195/'},
+  {photo:9533168,label:'Abstract & detail',credit:'Pexels reference',link:'https://www.pexels.com/photo/9533168/'},
+  {photo:6550862,label:'Experimental motion',credit:'Pexels reference',link:'https://www.pexels.com/photo/6550862/'},
+  {photo:8516167,label:'Commercial product',credit:'Pexels reference',link:'https://www.pexels.com/photo/8516167/'},
+  {photo:31581935,label:'Expressive landscapes',credit:'Pexels reference',link:'https://www.pexels.com/photo/31581935/'},
+  {photo:3768696,label:'Documentary',credit:'Pexels reference',link:'https://www.pexels.com/photo/3768696/'}
+];
+
 // title, style index, minutes, suggested still settings, task, reflection
 const clExercises=[
 ['Freeze explosive movement',0,15,'1/1000s · f/2.8–4 · Auto ISO','Use continuous AF and a short burst; stay outside the lifting area.','Are hands and face sharp?'],
