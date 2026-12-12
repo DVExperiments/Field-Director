@@ -92,3 +92,6 @@ Optional collection moodboards (up to 12 Pexels references, notes, source links)
 
 ## v25 — Darktable style workflow
 Editing Lab now includes My styles and recipe-linked storage of original Darktable-exported .dtstyle files. XML structure is checked, not module compatibility. All actual editing and testing remain in Darktable. No bundled presets: Darktable runtime and representative RAW files were unavailable. Download original copies before clearing browser storage. Recipe text exports include capture conditions, reference and style creation guidance.
+
+## v26 — Discover photo variety
+All 21 Discover styles now have a cover and two dedicated supplementary references, with descriptive captions. Existing cover IDs, practice IDs, and saved data are unchanged. Pexels images require network access on first load; no photos are bundled.

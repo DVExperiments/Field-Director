@@ -50,3 +50,48 @@ Stills for movement recipes demonstrate possible compositions only. Over-shoulde
 - Lesson 13: https://www.pexels.com/photo/2748715/, https://www.pexels.com/photo/33003462/
 - Lesson 14: https://www.pexels.com/photo/8590611/, https://www.pexels.com/photo/30510433/
 Independent references; settings and live delivery not verified.
+
+## v26 Discover gallery additions
+Source pages identified in Pexels search; remote image delivery not tested.
+- Strength portrait with a barbell: https://www.pexels.com/photo/38615396/
+- Chalk and preparation: https://www.pexels.com/photo/14085137/
+- Elevated city view at night: https://www.pexels.com/photo/38674869/
+- Rainy street and illuminated architecture: https://www.pexels.com/photo/40751868/
+- Human scale beneath concrete columns: https://www.pexels.com/photo/31370387/
+- Geometric concrete surfaces: https://www.pexels.com/photo/5465156/
+- Layered surreal portrait: https://www.pexels.com/photo/5641472/
+- Identity explored with a mirror: https://www.pexels.com/photo/10679210/
+- Green oil and water patterns: https://www.pexels.com/photo/36674680/
+- Close-up grip and tactile detail: https://www.pexels.com/photo/6389504/
+- Abstract city motion: https://www.pexels.com/photo/9623288/
+- Still subject against moving traffic: https://www.pexels.com/photo/17896031/
+- Reflective product lighting: https://www.pexels.com/photo/7796312/
+- Glass forms and controlled reflections: https://www.pexels.com/photo/8167170/
+- Mist and a crescent moon: https://www.pexels.com/photo/1367105/
+- Mountain peaks above clouds: https://www.pexels.com/photo/28283869/
+- Market activity and context: https://www.pexels.com/photo/16577062/
+- A candid vendor portrait: https://www.pexels.com/photo/36739800/
+- Butterfly on a flower bud: https://www.pexels.com/photo/36432885/
+- Monarch butterfly detail: https://www.pexels.com/photo/1046287/
+- Urban silhouettes and architecture: https://www.pexels.com/photo/36130533/
+- Solitary figure in deep shadow: https://www.pexels.com/photo/20842296/
+- Milky Way and meteor: https://www.pexels.com/photo/7119/
+- Star trails above a hillside: https://www.pexels.com/photo/33500203/
+- Fruit arranged against darkness: https://www.pexels.com/photo/36317405/
+- Citrus, ice and cocktail tools: https://www.pexels.com/photo/7259070/
+- Bird perched in its habitat: https://www.pexels.com/photo/38839797/
+- Songbird at sunset: https://www.pexels.com/photo/3642190/
+- Wet street reflections: https://www.pexels.com/photo/37474323/
+- Flowers reflected in circular mirrors: https://www.pexels.com/photo/11674286/
+- Solitary tree in fog: https://www.pexels.com/photo/34765987/
+- Small subject against expansive dunes: https://www.pexels.com/photo/36678860/
+- Frozen ballet leap in the street: https://www.pexels.com/photo/5051219/
+- Fluid ballet movement: https://www.pexels.com/photo/6153179/
+- Classic car under parking lot lights: https://www.pexels.com/photo/30449535/
+- Red sports car beneath station lighting: https://www.pexels.com/photo/37056568/
+- Urban denim editorial: https://www.pexels.com/photo/40644526/
+- Fashion portrait with movement behind the subject: https://www.pexels.com/photo/29768361/
+- Traffic rendered as light trails: https://www.pexels.com/photo/3730/
+- Long exposure among skyscrapers: https://www.pexels.com/photo/12317907/
+- Geometric shadow on textured wall: https://www.pexels.com/photo/11163461/
+- Window light projected onto a wall: https://www.pexels.com/photo/35523269/
