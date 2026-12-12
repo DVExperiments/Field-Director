@@ -161,3 +161,6 @@ Adds a keyboard skip link, route-change focus, clearer focus indicators, reduced
 - Home → Project settings: choose one of 13 stock covers, automatic or minimal; saved independently per project, included in handoff/backup.
 - Storyboard: horizontal sequence with cumulative video edit timestamps, still sets and per-scene add controls. Widths are illustrative, not an exact NLE time scale. Compact list and collapsible scene board share order. Drag on desktop or use arrows and scene selectors on touch/keyboard.
 - No live image loading or physical device validation in offline tests.
+
+## v42 – Scene board overview
+The Scene Board uses two columns on desktop (above 900px), one on smaller screens, scene-level capture and essential-shot metrics, compact shot summaries, and independent collapsible tiles. Shot and scene reordering, cross-scene moves, selection, editing and adding shots remain available. The Compact List and Storyboard are unchanged. No project schema changes. Run `python tests/v42-scene-board.py` for focused regression checks.
