@@ -123,3 +123,12 @@ Move Up and Down share one row; Edit shot spans the bottom. Scene boundary contr
 - Shared design tokens and consistent navigation, tabs, typography and focus styles. Legacy feature-specific render wrappers and CSS remain; this is an incremental consolidation, not a complete renderer rewrite. Portfolio remains optional.
 - Tested with offline Chromium and mocked storage: v31 smoke tests, browser history, route parsing, search retention and 44 viewport/view checks (320, 390, 768, 1280px). Live GitHub Pages reload and service-worker updates remain unverified. Scroll memory is session-only; not every nested view is deep-linkable.
 - Deploy all changed files at repository root (retain tests directory). Cache v32.
+
+## v33 — Photography, Video & Hybrid Production
+
+- Choose the production type when creating a project. Existing projects without a type continue as video projects; there is no automatic conversion of existing records.
+- Photography projects use image targets, orientation, optional still exposure settings and lighting intention. Mark each planned shot set complete when its required coverage is captured; targets are not measured file counts.
+- Hybrid projects let you select the default media for new shots in Planner or Library and change individual shot media in the inspector. Changing a shot's media resets its capture flag and retains its settings. Video timing and photo coverage are separate.
+- The planner, shot cards, capture view, shot list, CSV and handoff now account for shot media. Handoff format v3 imports versions 1–3; older app versions need updating before importing v3 plans. Device backups retain their existing format with validation for new fields.
+- The camera desk and Light Lab remain video-oriented tools; still exposure fields are manual planning values, not verified camera capability recommendations. No change to Creative Lab or portfolio data.
+- Tests: run `python tests/v31-smoke.py`, `python tests/v32-navigation.py`, and `python tests/v33-production.py` with Python Playwright and Chromium installed. Offline Chromium tests use mocked local storage and block external assets/service workers; live deployment and physical-device verification remain outstanding.
