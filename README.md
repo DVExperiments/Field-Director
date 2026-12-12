@@ -138,3 +138,6 @@ Storyboard, compact list and scene board; search, bulk camera/lens/essential ass
 
 ## v35 Field Capture
 Shoot Mode: filter scene and coverage, quick notes, undo last capture, larger actions and optional daylight workspace. Status and notes use existing project fields; filters, undo and daylight state are session-only. Capture marks are manual, not actual file counts.
+
+## v36 Equipment intelligence
+Manufacturer-linked reference profiles for Sony A7 IV, a6700, Nikon D5600 and Tamron A063 G2. The recording checker distinguishes resolution and PAL/NTSC normal modes; it is advisory, not a saved shot resolution field. Unknown models retain manual specifications. Exact lens version and mount must be confirmed. No storage schema changes.
