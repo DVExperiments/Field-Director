@@ -102,3 +102,6 @@ All 21 Discover styles now have a cover and two dedicated supplementary referenc
 - Main actions use the established coral accent; secondary controls use neutral outlined surfaces. External reference links remain links.
 - The service worker caches the new stylesheet under v27.
 - Offline Chromium rendering with mocked local storage and blocked external resources checked 10 primary views at 320, 390, 768 and 1280 CSS pixels (no page-level horizontal overflow or JavaScript exceptions). Live deployed navigation, service worker updates, real saved data and network photos require verification on GitHub Pages.
+
+## v28 — Navigation and Discover redesign
+Desktop navigation uses fixed-height rows; Lab is the sole active item within Creative Lab. Discover uses compact editorial cards with one primary exploration action; exercise, recipe and source links remain on each style page.
