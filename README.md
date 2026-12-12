@@ -95,3 +95,10 @@ Editing Lab now includes My styles and recipe-linked storage of original Darktab
 
 ## v26 — Discover photo variety
 All 21 Discover styles now have a cover and two dedicated supplementary references, with descriptive captions. Existing cover IDs, practice IDs, and saved data are unchanged. Pexels images require network access on first load; no photos are bundled.
+
+## v27 — Mobile-first UI cleanup
+- Added a final shared stylesheet (`mobile-ui.css`) to unify visible button borders, fills, typography, focus states, spacing, and touch target sizes across existing modules.
+- Balanced mobile navigation, quick tools, Creative Lab menus and cards; compact phone widths use single-column content cards where necessary. Existing features and data identifiers are unchanged.
+- Main actions use the established coral accent; secondary controls use neutral outlined surfaces. External reference links remain links.
+- The service worker caches the new stylesheet under v27.
+- Offline Chromium rendering with mocked local storage and blocked external resources checked 10 primary views at 320, 390, 768 and 1280 CSS pixels (no page-level horizontal overflow or JavaScript exceptions). Live deployed navigation, service worker updates, real saved data and network photos require verification on GitHub Pages.
