@@ -132,3 +132,6 @@ Move Up and Down share one row; Edit shot spans the bottom. Scene boundary contr
 - The planner, shot cards, capture view, shot list, CSV and handoff now account for shot media. Handoff format v3 imports versions 1–3; older app versions need updating before importing v3 plans. Device backups retain their existing format with validation for new fields.
 - The camera desk and Light Lab remain video-oriented tools; still exposure fields are manual planning values, not verified camera capability recommendations. No change to Creative Lab or portfolio data.
 - Tests: run `python tests/v31-smoke.py`, `python tests/v32-navigation.py`, and `python tests/v33-production.py` with Python Playwright and Chromium installed. Offline Chromium tests use mocked local storage and block external assets/service workers; live deployment and physical-device verification remain outstanding.
+
+## v34 planner refinement
+Storyboard, compact list and scene board; search, bulk camera/lens/essential assignment, scene duplication and four reusable scene starters. Existing custom image upload is explicitly distinguished from generic framing references. No new project schema. Scene board stacks on mobile.
