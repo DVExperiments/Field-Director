@@ -105,3 +105,6 @@ All 21 Discover styles now have a cover and two dedicated supplementary referenc
 
 ## v28 — Navigation and Discover redesign
 Desktop navigation uses fixed-height rows; Lab is the sole active item within Creative Lab. Discover uses compact editorial cards with one primary exploration action; exercise, recipe and source links remain on each style page.
+
+## v29 — Planner shot controls
+Move Up and Down share one row; Edit shot spans the bottom. Scene boundary controls are disabled. Existing data and sequencing rules are unchanged.
