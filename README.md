@@ -141,3 +141,6 @@ Shoot Mode: filter scene and coverage, quick notes, undo last capture, larger ac
 
 ## v36 Equipment intelligence
 Manufacturer-linked reference profiles for Sony A7 IV, a6700, Nikon D5600 and Tamron A063 G2. The recording checker distinguishes resolution and PAL/NTSC normal modes; it is advisory, not a saved shot resolution field. Unknown models retain manual specifications. Exact lens version and mount must be confirmed. No storage schema changes.
+
+## v37 Creative Lab refinement
+Full-size reference viewer, linked techniques, challenge focus and recent-draw avoidance. Existing exercise indices and storage formats are unchanged. Reference photos still depend on remote sources. Recent draws are session-only.
