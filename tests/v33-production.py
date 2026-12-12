@@ -39,7 +39,9 @@ with sync_playwright() as p:
  assert page.evaluate("(()=>{let d=cleanImport(makeHandoff(projectDB.active,true).data),x=d.board[0];return d.productionMode==='photo'&&x.photoTarget===6&&x.stillShutter===500&&x.stillAperture===2.8&&x.stillISO===800&&x.orientation==='Portrait'&&x.lightingIntent==='Side light'&&x.done})()")
  create('Hybrid test','hybrid')
  page.evaluate("newShot('medium',undefined,true,'Video shot');setDefaultMedia('photo');newShot('portrait',undefined,true,'Still shot');go('Plan')")
- assert page.locator('.filmstrip > div').count()==1
+ assert page.locator('.pr-timeline-card').count()==2
+ assert page.locator('.pr-time-label').filter(has_text='STILL SET').count()==1
+ assert page.locator('.pr-time-label').filter(has_text='0:00').count()==1
  assert page.locator('.duration-panel').count()==2
  assert page.evaluate("state.board.map(x=>shotMedia(x)).join(',')")=='video,photo'
  page.evaluate("openEditor(state.board[0].id)")

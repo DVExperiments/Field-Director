@@ -154,3 +154,10 @@ All 18 recipes have capture suitability, estimated duration, difficulty, skip gu
 
 ## v40 — Release readiness
 Adds a keyboard skip link, route-change focus, clearer focus indicators, reduced-motion styles, live offline status and shared enhancement for adjacent form labels and dialog headings. No stored-data schema changes. Includes an automated regression runner, GitHub Actions workflow and RELEASE-CHECKLIST.md. The nine offline Chromium suites and simulated service worker suite passed locally. Actual service worker, screen-reader, contrast, device and live deployment checks remain release gates.
+
+## v41 – Community feedback
+- Shot Library: three labelled stock references per framing type, with legacy IDs still supported. Movement stills are illustrative.
+- Tools → About & credits: searchable stock source register. Commons equipment attribution stays with the equipment.
+- Home → Project settings: choose one of 13 stock covers, automatic or minimal; saved independently per project, included in handoff/backup.
+- Storyboard: horizontal sequence with cumulative video edit timestamps, still sets and per-scene add controls. Widths are illustrative, not an exact NLE time scale. Compact list and collapsible scene board share order. Drag on desktop or use arrows and scene selectors on touch/keyboard.
+- No live image loading or physical device validation in offline tests.

@@ -95,3 +95,6 @@ Source pages identified in Pexels search; remote image delivery not tested.
 - Long exposure among skyscrapers: https://www.pexels.com/photo/12317907/
 - Geometric shadow on textured wall: https://www.pexels.com/photo/11163461/
 - Window light projected onto a wall: https://www.pexels.com/photo/35523269/
+
+## v41 additional shot references
+The in-app About & credits register includes all stock IDs, including project covers and older references. New source pages checked by title/description: [street group](https://www.pexels.com/photo/people-walking-on-street-near-building-1262751/), [low angle](https://www.pexels.com/photo/low-angle-shot-of-a-man-by-a-building-12002957/), [laptop over shoulder](https://www.pexels.com/photo/a-person-working-using-a-laptop-5053438/), [script over shoulder](https://www.pexels.com/photo/a-woman-reading-a-script-8102685/). Other selections reuse earlier stock IDs. Live image delivery remains unverified.

@@ -2,7 +2,7 @@ let edView='Recipes',edQuery='',edSaved=false,edGroup='All';
 const edOldGo=clGo;clGo=function(t){if(t==='Editing'){edView='Recipes';edQuery='';edSaved=false;edGroup='All'}edOldGo(t)};
 function edNav(){return `<div class="ed-subnav">${['Recipes','Module guide','Fix a photo'].map(t=>`<button class="${edView===t?'primary':''}" onclick="edView='${t}';edQuery='';clRecipe=-1;render()">${t}</button>`).join('')}</div>`}
 function edImage(i){return `https://images.pexels.com/photos/${edLooks[i].photo}/pexels-photo-${edLooks[i].photo}.jpeg?auto=compress&cs=tinysrgb&w=1000`}
-function edReference(i){let l=edLooks[i];return `<a href="https://www.pexels.com/photo/${l.photo}/" target="_blank" rel="noopener" class="ed-source">View reference / photographer ↗</a>`}
+function edReference(i){return ''}
 function edPhoto(i){return `<div class="ed-photo"><img loading="lazy" src="${edImage(i)}" alt="${esc(clRecipes[i][2])}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>Reference unavailable offline. Open source when connected.</span></div>`}
 function edPalette(i){return `<div class="ed-palette" aria-label="Target colour palette">${edLooks[i].palette.map(c=>`<span style="background:${c}"></span>`).join('')}</div>`}
 function edDemo(i){let l=edLooks[i];return `<section><h3>Target aesthetic</h3>${edPhoto(i)}${edPalette(i)}${edReference(i)}<p class="ed-credit">Curated inspiration photograph, not a before/after or verified Darktable recipe output.</p><div class="ed-guide"><strong>Capture conditions</strong><p>${l.capture}</p></div><div class="ed-guide"><strong>Success criteria</strong><p>${l.finish}</p></div></section>`}
