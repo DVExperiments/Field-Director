@@ -151,3 +151,6 @@ Tests: `node tests/v38-worker.cjs` (mock worker), `python tests/v37-lab.py` (off
 
 ## v39 — Recipe refinement
 All 18 recipes have capture suitability, estimated duration, difficulty, skip guidance and final checks. Personal RAW test records are saved with Creative Lab data and exported as text. No actual image processing or bundled presets.
+
+## v40 — Release readiness
+Adds a keyboard skip link, route-change focus, clearer focus indicators, reduced-motion styles, live offline status and shared enhancement for adjacent form labels and dialog headings. No stored-data schema changes. Includes an automated regression runner, GitHub Actions workflow and RELEASE-CHECKLIST.md. The nine offline Chromium suites and simulated service worker suite passed locally. Actual service worker, screen-reader, contrast, device and live deployment checks remain release gates.

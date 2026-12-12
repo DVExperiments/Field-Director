@@ -1,0 +1,8 @@
+/* v40: keyboard focus, skip navigation and reduced-motion support. */
+.fd-skip{position:fixed;top:8px;left:8px;z-index:10000;transform:translateY(-150%);padding:12px 18px;background:#fff;color:#171717;border:2px solid #171717;border-radius:6px;font-weight:700}
+.fd-skip:focus{transform:none}
+body :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #ffb599!important;outline-offset:3px!important;scroll-margin-block:80px 100px}
+body :is(input,select,textarea):focus-visible{outline-offset:1px!important}
+#app h1:focus,#app:focus{outline-offset:4px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){body :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important}button[aria-current=page],button[aria-pressed=true]{border:2px solid Highlight!important}}
