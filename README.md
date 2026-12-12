@@ -108,3 +108,10 @@ Desktop navigation uses fixed-height rows; Lab is the sole active item within Cr
 
 ## v29 — Planner shot controls
 Move Up and Down share one row; Edit shot spans the bottom. Scene boundary controls are disabled. Existing data and sequencing rules are unchanged.
+
+
+## v31 — Stability and data protection
+- Tools and Projects include Data & backups: export all personal records, inspect a versioned JSON file, select groups to restore, confirm replacement and reload. Export a safety copy before restoring. Cached remote photos are not included; custom shot images are. Storage is local, not synced. Storage estimate is approximate.
+- Handoff v2 retains project gear, lens assignments, additional gear, shot colours and colour mode. Older v1 handoffs are accepted. Invalid references may be normalised; exports without progress or custom images still intentionally omit those fields.
+- Failed active-project and Creative Lab saves revert to the last saved state and display an in-app message. Separate offline and save indicators.
+- Tested in offline Chromium with mocked storage: project creation, gear handoff round trip, backup record validation, simulated failed project save. Live service worker, actual browser quota and full restore/reload not tested. Backup validation is structural, not a complete security audit. Selective restoration replaces groups, not individual records; individual project import remains available. IndexedDB migration and complete save-path regression coverage are deferred.
