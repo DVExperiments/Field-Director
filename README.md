@@ -144,3 +144,7 @@ Manufacturer-linked reference profiles for Sony A7 IV, a6700, Nikon D5600 and Ta
 
 ## v37 Creative Lab refinement
 Full-size reference viewer, linked techniques, challenge focus and recent-draw avoidance. Existing exercise indices and storage formats are unchanged. Reference photos still depend on remote sources. Recent draws are session-only.
+
+## v38 — Offline and performance
+Tools → Offline content provides optional downloads, cache counts, cache clearing and update checks. The core shell is precached and served cache-first; updates wait for existing tabs to close before activation. Close all Field Director tabs and reopen after deployment. The first v38 activation clears older photo caches (not project data); redownload references as needed. Photo caches are limited by URL count (320 Pexels, 100 Wikimedia), not bytes. Browsers can evict cached images and opaque responses cannot be verified. Other external image hosts are not supported offline. Export a device backup separately.
+Tests: `node tests/v38-worker.cjs` (mock worker), `python tests/v37-lab.py` (offline UI); `python tests/v38-offline.py` requires localhost browser access and could not run here due to administrator network restrictions. Live service-worker lifecycle and downloads require deployment verification.
