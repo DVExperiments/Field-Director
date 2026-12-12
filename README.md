@@ -135,3 +135,6 @@ Move Up and Down share one row; Edit shot spans the bottom. Scene boundary contr
 
 ## v34 planner refinement
 Storyboard, compact list and scene board; search, bulk camera/lens/essential assignment, scene duplication and four reusable scene starters. Existing custom image upload is explicitly distinguished from generic framing references. No new project schema. Scene board stacks on mobile.
+
+## v35 Field Capture
+Shoot Mode: filter scene and coverage, quick notes, undo last capture, larger actions and optional daylight workspace. Status and notes use existing project fields; filters, undo and daylight state are session-only. Capture marks are manual, not actual file counts.
