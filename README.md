@@ -115,3 +115,11 @@ Move Up and Down share one row; Edit shot spans the bottom. Scene boundary contr
 - Handoff v2 retains project gear, lens assignments, additional gear, shot colours and colour mode. Older v1 handoffs are accepted. Invalid references may be normalised; exports without progress or custom images still intentionally omit those fields.
 - Failed active-project and Creative Lab saves revert to the last saved state and display an in-app message. Separate offline and save indicators.
 - Tested in offline Chromium with mocked storage: project creation, gear handoff round trip, backup record validation, simulated failed project save. Live service worker, actual browser quota and full restore/reload not tested. Backup validation is structural, not a complete security audit. Selective restoration replaces groups, not individual records; individual project import remains available. IndexedDB migration and complete save-path regression coverage are deferred.
+
+## v32 — Navigation & design system
+- Shared final navigation shell with consistent active states and accessible section controls; hash-based routes for main screens and Discover, Techniques, Editing and Journal detail views.
+- Browser Back/Forward restores supported views and in-session scroll positions; existing search queries remain in memory. Private project contents are not serialized into routes. Invalid/missing shot or session IDs return to a safe view.
+- Creative Lab, Gear and Tools can be opened without creating a production first. Project-dependent screens still redirect to Projects. Active production takes precedence over the Lab entry on Home.
+- Shared design tokens and consistent navigation, tabs, typography and focus styles. Legacy feature-specific render wrappers and CSS remain; this is an incremental consolidation, not a complete renderer rewrite. Portfolio remains optional.
+- Tested with offline Chromium and mocked storage: v31 smoke tests, browser history, route parsing, search retention and 44 viewport/view checks (320, 390, 768, 1280px). Live GitHub Pages reload and service-worker updates remain unverified. Scroll memory is session-only; not every nested view is deep-linkable.
+- Deploy all changed files at repository root (retain tests directory). Cache v32.
