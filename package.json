@@ -1,0 +1,17 @@
+{
+  "name": "field-director",
+  "version": "43.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Plan, shoot and review photo and video productions. Local-first, no account.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --serve",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:browser": "node --test --test-concurrency=3 \"tests/browser/*.test.js\"",
+    "test:all": "npm run build && npm test && npm run test:browser"
+  },
+  "dependencies": { "htm": "3.1.1", "preact": "11.3.0" },
+  "devDependencies": { "esbuild": "0.28.2", "playwright": "1.63.0" },
+  "engines": { "node": ">=20" }
+}
