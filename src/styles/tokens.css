@@ -1,0 +1,13 @@
+/* Every colour, size and radius in the app. Components use these names, never raw values. */
+:root {
+  color-scheme: dark;
+  --bg: #101114; --surface: #191b1f; --raised: #24272c; --line: #33373e; --field: #131518; --field-line: #6b7079;
+  --text: #f2f2ef; --muted: #a9adb6; --accent: #ff916e; --accent-soft: #38231c; --on-accent: #210d05;
+  --good: #83d2a3; --good-soft: #16291f; --warn: #f4bd56; --danger: #ff8f87; --danger-soft: #3a1d1c;
+  --shade: rgb(0 0 0 / .6); --shadow: 0 12px 40px rgb(0 0 0 / .45);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 36px;
+  --radius: 10px; --radius-s: 6px; --touch: 44px; --bar: 60px;
+  --font: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+:root[data-theme=light] { color-scheme: light; --bg: #f3f3f0; --surface: #fff; --raised: #e9e9e5; --line: #d3d3cd; --field: #fff; --field-line: #82868e; --text: #1a1b1e; --muted: #565a62; --accent: #ac3b17; --accent-soft: #f8e1d8; --on-accent: #fff; --good: #1d6b41; --good-soft: #dcf0e4; --warn: #865400; --danger: #ab2b21; --danger-soft: #f9dedb; --shade: rgb(20 20 20 / .45); --shadow: 0 12px 40px rgb(0 0 0 / .2); }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) { color-scheme: light; --bg: #f3f3f0; --surface: #fff; --raised: #e9e9e5; --line: #d3d3cd; --field: #fff; --field-line: #82868e; --text: #1a1b1e; --muted: #565a62; --accent: #ac3b17; --accent-soft: #f8e1d8; --on-accent: #fff; --good: #1d6b41; --good-soft: #dcf0e4; --warn: #865400; --danger: #ab2b21; --danger-soft: #f9dedb; --shade: rgb(20 20 20 / .45); --shadow: 0 12px 40px rgb(0 0 0 / .2); } }
