@@ -1,5 +1,6 @@
 /* Shoot: one shot at a time, big controls, reachable with a thumb. Ticks go straight into the plan. */
 import { html, useState, useEffect, cx } from '../ui/html.js';
+import { ShotEditor } from './shot-editor.js';
 import { href, setQuery } from '../ui/router.js';
 import { Button, LinkButton, Select, Sheet, Segments, Empty, ShotImage, Progress, Disclosure, prompt } from '../ui/parts.js';
 import { Icon } from '../ui/icons.js';
@@ -44,9 +45,10 @@ export function Shoot({ p, route }) {
         <p class="meta">${s.essential && html`<b class="ess"><${Icon} name="star" filled />Essential</b>`}${[shotType(s.type).name, M.findScene(p, s.sceneId).name].join(' · ')}</p><h2>${s.title}</h2>
         ${s.notes && html`<p class="notes">${s.notes}</p>`}
         <${Facts} p=${p} s=${s} /><${Notes} p=${p} s=${s} key=${s.id} />
-        <div class="row"><${LinkButton} small icon="edit" href=${href('plan/shots', { shot: s.id })}>Edit shot<//><${LinkButton} small icon="meter" href=${href('gear/exposure', { shot: s.id })}>Exposure<//><${Button} small icon="plus" onClick=${add}>Add a shot<//><${Button} small icon="sun" aria-pressed=${state.settings.theme === 'light'} onClick=${() => editSettings(x => { if (x.theme === 'light') x.theme = x.themeBefore || 'auto'; else { x.themeBefore = x.theme; x.theme = 'light'; } })}>Daylight screen<//></div>
+        <div class="row"><${LinkButton} small icon="edit" href=${href('shoot', { shot: s.id, edit: s.id })}>Edit shot<//><${LinkButton} small icon="meter" href=${href('gear/exposure', { shot: s.id })}>Exposure<//><${Button} small icon="plus" onClick=${add}>Add a shot<//><${Button} small icon="sun" aria-pressed=${state.settings.theme === 'light'} onClick=${() => editSettings(x => { if (x.theme === 'light') x.theme = x.themeBefore || 'auto'; else { x.themeBefore = x.theme; x.theme = 'light'; } })}>Daylight screen<//></div>
         <${Disclosure} title="How to shoot it" summary=${shotType(s.type).name}><p>${shotType(s.type).how}</p><p class="muted">${shotType(s.type).use}</p><//></div></div>
     <div class="shoot-bar"><${Button} icon="left" label="Previous shot" disabled=${!all[i - 1]} onClick=${() => jump(all[i - 1].id)} /><button type="button" class=${cx('capture', s.done && 'on')} aria-pressed=${s.done} onClick=${capture}><${Icon} name="check" /><span>${s.done ? 'Captured' : 'Mark captured'}</span></button><${Button} icon="right" label="Next shot" disabled=${!all[i + 1]} onClick=${() => jump(all[i + 1].id)} /></div>`}
+    ${route.q.edit && M.findShot(p, route.q.edit) && html`<${ShotEditor} p=${p} id=${route.q.edit} param="edit" onClose=${id => setQuery({ edit: '', shot: id })} />`}
     ${list && html`<${Queue} p=${p} all=${all} current=${s} show=${show} setShow=${setShow} onPick=${id => { jump(id); setList(false); }} onAdd=${add} onClose=${() => setList(false)} />`}
   </main>`;
 }

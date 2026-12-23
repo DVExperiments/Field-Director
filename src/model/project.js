@@ -75,6 +75,9 @@ export function nudgeShot(p, id, delta) {
 }
 export const canNudge = (p, id, delta) => { const i = p.shots.findIndex(s => s.id === id); if (i < 0) return false; const si = p.scenes.findIndex(s => s.id === p.shots[i].sceneId); return p.shots[i + delta]?.sceneId === p.shots[i].sceneId || !!p.scenes[si + delta]; };
 
+/** Shots a camera can be chosen for at once: those waiting without one, those still to shoot, or all. */
+export const cameraScope = (p, scope) => p.shots.filter(s => scope === 'all' || (!s.done && (scope === 'left' || !s.cameraId))).map(s => s.id);
+export function setCamera(p, ids, item, makeMain) { const id = ensureGear(p, item); bulkUpdate(p, ids, { cameraId: id }); if (makeMain) p.defaultCameraId = id; return id; }
 export function bulkUpdate(p, ids, patch) { for (const id of ids) updateShot(p, id, clone(patch)); }
 
 /* ---------- scenes ---------- */
@@ -181,12 +184,12 @@ export function shotIssues(p, s) {
 export function nextSteps(p, inventory = []) {
   const s = stats(p.shots), pace = pacing(p), kit = projectKit(p, inventory), steps = [];
   const add = (id, text, to) => steps.push({ id, text, to });
-  if (!p.brief.objectives.trim()) add('brief', 'Write down what this production is for', 'plan/brief');
+  if (!p.brief.objectives.trim()) add('brief', 'Write down what this production is for', 'plan/brief?at=purpose');
   if (!s.total) add('shots', 'Add your first shots', 'plan/shots');
-  if (p.mode !== 'photo' && pace.status === 'unset') add('target', 'Set the target length of the final video', 'plan/brief');
+  if (p.mode !== 'photo' && pace.status === 'unset') add('target', 'Set the target length of the final video', 'plan/brief?at=length');
   if (s.total && !s.essential) add('essential', 'Mark the shots you cannot leave without', 'plan/shots');
   const noCamera = p.shots.filter(x => !x.cameraId && !x.done).length;
-  if (noCamera) add('camera', `Choose a camera for ${noCamera === 1 ? '1 shot' : noCamera + ' shots'}`, 'plan/shots');
+  if (noCamera) add('camera', `Choose a camera for ${noCamera === 1 ? '1 shot' : noCamera + ' shots'}`, 'plan/shots?camera=1');
   const mismatch = p.shots.filter(x => !x.done && shotIssues(p, x).some(i => i.includes('fps'))).length;
   if (mismatch) add('fps', `Check the frame rate on ${mismatch === 1 ? '1 shot' : mismatch + ' shots'}`, 'plan/shots');
   const missing = kit.filter(g => !g.owned && !g.packed).length;

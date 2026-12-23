@@ -26,7 +26,8 @@ With pictures of about 130 KB, saving failed at around 38. After that the edit b
 
 ### 4. The main phone tasks start below the screen. Verified
 At 390 × 844 the first storyboard card was 1,545 px down the page and **Mark captured** was 1,094 px down. Someone on location had to scroll before every tick.
-**Fix** A compact planner header, and a fixed capture bar in Shoot.
+Editing gear had the same fault: with 23 items, **Edit** opened a form 2,166 px down the page on desktop and 3,367 px down on a phone, and left you at the top.
+**Fix** A compact planner header, a fixed capture bar in Shoot, and editors that open over the page.
 
 ### 5. Shots cannot be dragged on touch screens. Verified in code, not on a device
 Reordering uses the browser's HTML5 drag events, which touch browsers do not send. Arrow buttons were the only route.

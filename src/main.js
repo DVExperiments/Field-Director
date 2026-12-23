@@ -1,6 +1,7 @@
 import { html, render, useStore, useEffect, cx } from './ui/html.js';
-import { useRoute, href, go } from './ui/router.js';
+import { useRoute, href, go, setQuery } from './ui/router.js';
 import { Icon } from './ui/icons.js';
+import { reveal } from './ui/reveal.js';
 import { Button, Menu, Toast, AskHost, Empty, LinkButton } from './ui/parts.js';
 import { state, start, active, liveProjects, openProject, undo, redo, flush, subscribe } from './store/store.js';
 import { registerWorker, worker, applyUpdate } from './ui/offline.js';
@@ -28,6 +29,8 @@ function App() {
   useStore(); const route = useRoute(), project = active(), section = TITLES[route.section] ? route.section : 'projects';
   useEffect(() => { document.title = `${TITLES[section]}${project && ['plan', 'shoot'].includes(section) ? ': ' + project.name : ''} · Field Director`; }, [section, project?.name]);
   useEffect(() => { scrollTo(0, 0); }, [route.section, route.tab, route.id]);
+  // Links can name the exact place they mean: plan/brief?at=length.
+  useEffect(() => { if (route.q.at && state.ready) { reveal(route.q.at, { focus: route.q.at !== 'tasks' }); setQuery({ at: '' }); } }, [route.q.at, state.ready]);
   useEffect(() => { const t = state.settings.theme; if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()); }, [state.settings.theme, state.ready]);
   if (!state.ready) return html`<div class="boot">Opening your projects</div>`;
   const needs = !project && (section === 'plan' || section === 'shoot'), shooting = section === 'shoot' && project;

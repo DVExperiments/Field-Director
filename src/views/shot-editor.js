@@ -1,5 +1,6 @@
 /* One editor for a shot, used from every view. Essentials first; the rest opens when you need it. */
 import { html, useState, useEffect, cx } from '../ui/html.js';
+import { reveal } from '../ui/reveal.js';
 import { href, setQuery } from '../ui/router.js';
 import { Sheet, Button, LinkButton, Field, Text, Num, Select, Check, Disclosure, ShotImage, Credit, Segments, FileButton, pickImage, Photo } from '../ui/parts.js';
 import { state, edit, editSettings, undo, toast } from '../store/store.js';
@@ -10,16 +11,17 @@ import { mountWarning, focalWarning, KIND_LABEL, PALETTE } from '../model/gear.j
 import { normaliseGear, GEAR_KINDS } from '../model/schema.js';
 import { GearSelect, assignGear } from './gear-select.js';
 
-export function ShotEditor({ p, id }) {
+/** `param` is the address value that holds the open shot, so other screens can open the editor over themselves. */
+export function ShotEditor({ p, id, param = 'shot', onClose }) {
   const s = M.findShot(p, id), i = p.shots.indexOf(s), type = shotType(s.type), video = s.media === 'video', e = M.settingsOf(s), cam = M.findGear(p, s.cameraId), lens = M.findGear(p, s.lensId);
   const [pictures, setPictures] = useState(false); useEffect(() => { setPictures(false); document.querySelector('.drawer .sheet-body')?.scrollTo(0, 0); }, [id]);
   const set = (patch, key) => edit(d => M.updateShot(d, id, patch), { key: key && key + id }), step = (k, v) => set({ settings: { [k]: v } });
-  const close = () => setQuery({ shot: '' }), at = n => p.shots[i + n], jump = n => at(n) && setQuery({ shot: at(n).id });
+  const show = to => setQuery({ [param]: to }), close = () => { if (onClose) return onClose(id); show(''); reveal(id, { mark: 'moved' }); }, at = n => p.shots[i + n], jump = n => at(n) && show(at(n).id);
   const fold = k => ({ open: state.settings.open[k], onToggle: v => { if (state.settings.open[k] !== v) editSettings(x => { x.open[k] = v; }); } });
   const gear = (kind, key) => async v => { const item = await assignGear(p, kind, v); if (item === undefined) return; edit(d => { const gid = item ? M.ensureGear(d, item) : ''; M.updateShot(d, id, { [key]: gid }); if (kind === 'camera' && gid && !d.defaultCameraId) d.defaultCameraId = gid; }); };
   const fpsWarn = video && cam?.rates?.length && !cam.rates.includes(s.fps) ? `${cam.name} is listed for ${cam.rates.join(', ')} fps` : '';
   const extra = s.gearIds.map(g => M.findGear(p, g)).filter(Boolean), others = [...p.gear, ...state.gear.items.filter(g => !p.gear.some(x => x.id === g.id))].filter(g => !['camera', 'lens'].includes(g.kind) && !s.gearIds.includes(g.id));
-  const remove = () => { const next = at(1) || at(-1); edit(d => M.removeShots(d, [id])); if (next) setQuery({ shot: next.id }); else close(); toast(`Removed “${s.title}”`, { label: 'Undo', run: undo }); };
+  const remove = () => { const next = at(1) || at(-1); edit(d => M.removeShots(d, [id])); if (next) show(next.id); else close(); toast(`Removed “${s.title}”`, { label: 'Undo', run: undo }); };
   return html`<${Sheet} title=${`Shot ${i + 1} of ${p.shots.length}`} size="drawer" onClose=${close} head=${html`<${Button} icon="left" kind="ghost" label="Previous shot" disabled=${!at(-1)} onClick=${() => jump(-1)} /><${Button} icon="right" kind="ghost" label="Next shot" disabled=${!at(1)} onClick=${() => jump(1)} />`}
     footer=${html`<${Check} checked=${s.essential} onValue=${v => set({ essential: v })}>Essential<//><${Check} checked=${s.done} onValue=${v => set({ done: v })}>Captured<//><span class="grow"></span><${Button} kind="primary" onClick=${close}>Done<//>`}>
     <div class="ref"><${ShotImage} shot=${s} eager /><div class="ref-tools"><${FileButton} accept="image/*" small onFile=${f => pickImage(f, imageId => set({ imageId }))}>${s.imageId ? 'Replace' : 'Your picture'}<//><${Button} small onClick=${() => setPictures(!pictures)} aria-expanded=${pictures}>Examples<//>${(s.imageId || s.photo) && html`<${Button} small onClick=${() => edit(d => { const x = M.findShot(d, id); if (x.imageId) delete x.imageId; else delete x.photo; })}>Remove<//>`}</div></div>
@@ -42,7 +44,7 @@ export function ShotEditor({ p, id }) {
       <div class="row">${video && !e.shutter && html`<${Button} small onClick=${() => step('shutter', shutterFor(s.fps))}>Use 1/${shutterFor(s.fps)}<//>`}<${LinkButton} small icon="meter" href=${href('gear/exposure', { shot: id })}>Work out exposure<//></div><//>
     <${Disclosure} title="Lighting" summary=${s.lighting || 'Not set'} ...${fold('lighting')}><div class="row">${LIGHTING.map(l => html`<${Button} small aria-pressed=${s.lighting.includes(l.id)} title=${l.tip} onClick=${() => { const on = s.lighting.includes(l.id); set({ lighting: on ? s.lighting.replace(l.id, '').replace(/^[,\s]+|[,\s]+$/g, '').replace(/,\s*,/g, ',') : [s.lighting, l.id].filter(Boolean).join(', ') }); }}>${l.id}<//>`)}</div><${Field} label="Lighting notes"><${Text} area rows=${2} value=${s.lighting} maxlength="2000" onValue=${v => set({ lighting: v }, 'light')} /><//><//>
     <${Disclosure} title="Other equipment" summary=${extra.map(g => g.name).join(', ') || 'None'} ...${fold('gear')}>${extra.length > 0 && html`<ul class="chips">${extra.map(g => html`<li key=${g.id}>${g.name}<button type="button" aria-label=${'Remove ' + g.name} onClick=${() => set({ gearIds: s.gearIds.filter(x => x !== g.id) })}>×</button></li>`)}</ul>`}<${AddOther} others=${others} onAdd=${item => edit(d => { const gid = M.ensureGear(d, item); M.updateShot(d, id, { gearIds: [...M.findShot(d, id).gearIds, gid] }); })} /><//>
-    <${Disclosure} title="More" summary="Move, colour, duplicate, remove" ...${fold('more')}><div class="row"><${Button} small icon="up" disabled=${!M.canNudge(p, id, -1)} onClick=${() => edit(d => M.nudgeShot(d, id, -1))}>Earlier<//><${Button} small icon="down" disabled=${!M.canNudge(p, id, 1)} onClick=${() => edit(d => M.nudgeShot(d, id, 1))}>Later<//><${Button} small icon="copy" onClick=${() => { const c = edit(d => M.duplicateShot(d, id)); setQuery({ shot: c.id }); toast('Duplicated. You are editing the copy.'); }}>Duplicate<//><${Button} small icon="trash" kind="danger" onClick=${remove}>Remove shot<//></div>
+    <${Disclosure} title="More" summary="Move, colour, duplicate, remove" ...${fold('more')}><div class="row"><${Button} small icon="up" disabled=${!M.canNudge(p, id, -1)} onClick=${() => edit(d => M.nudgeShot(d, id, -1))}>Earlier<//><${Button} small icon="down" disabled=${!M.canNudge(p, id, 1)} onClick=${() => edit(d => M.nudgeShot(d, id, 1))}>Later<//><${Button} small icon="copy" onClick=${() => { const c = edit(d => M.duplicateShot(d, id)); show(c.id); toast('Duplicated. You are editing the copy.'); }}>Duplicate<//><${Button} small icon="trash" kind="danger" onClick=${remove}>Remove shot<//></div>
       <div class="field"><label>Colour label</label><div class="swatches">${PALETTE.map((c, n) => html`<button type="button" aria-label=${`Colour ${n + 1}`} aria-pressed=${s.colour === c} style=${`background:${c}`} onClick=${() => edit(d => { M.updateShot(d, id, { colour: s.colour === c ? '' : c }); if (s.colour !== c) d.colourBy = 'manual'; })} />`)}</div></div>
       <div class="row"><${LinkButton} small icon="library" href=${href('library/shots/' + s.type)}>How to shoot this<//><${LinkButton} small icon="shoot" href=${href('shoot', { shot: id })}>Open in Shoot<//></div><//>
   <//>`;

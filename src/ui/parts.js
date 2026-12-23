@@ -12,10 +12,10 @@ export const LinkButton = ({ icon, kind = '', small, children, ...p }) => html`<
 
 let n = 0;
 const useId = () => useRef('f' + ++n).current;
-export function Field({ label, hint, warn, children, wide, class: c }) {
+export function Field({ label, hint, warn, children, wide, class: c, 'data-at': at }) {
   const id = useId(), child = Array.isArray(children) ? children.find(x => x?.type) : children;
   if (child?.props) { child.props.id ||= id; if (hint || warn) child.props['aria-describedby'] = id + 'h'; }
-  return html`<div class=${cx('field', wide && 'wide', c)}><label for=${child?.props?.id || id}>${label}</label>${children}${(hint || warn) && html`<small id=${id + 'h'} class=${warn ? 'warn-text' : ''}>${warn || hint}</small>`}</div>`;
+  return html`<div class=${cx('field', wide && 'wide', c)} data-at=${at}><label for=${child?.props?.id || id}>${label}</label>${children}${(hint || warn) && html`<small id=${id + 'h'} class=${warn ? 'warn-text' : ''}>${warn || hint}</small>`}</div>`;
 }
 /** Text that saves as you type. */
 export const Text = ({ value, onValue, area, rows = 3, ...p }) => (area ? html`<textarea rows=${rows} value=${value || ''} onInput=${e => onValue(e.currentTarget.value)} ...${p} />` : html`<input type="text" value=${value || ''} onInput=${e => onValue(e.currentTarget.value)} ...${p} />`);
@@ -60,7 +60,7 @@ export const AskHost = () => (ask ? html`<${Ask} key=${ask.id} a=${ask} />` : nu
 function Ask({ a }) {
   const [value, set] = useState(a.value || ''), ok = () => { if (a.input && !value.trim()) return; a.resolve(a.input ? value.trim() : true); };
   return html`<${Sheet} title=${a.title} size="mini" onClose=${() => a.resolve(a.input ? null : false)} footer=${html`${!a.only && html`<${Button} onClick=${() => a.resolve(a.input ? null : false)}>Cancel<//>`}<${Button} kind=${a.danger ? 'danger solid' : 'primary'} onClick=${ok}>${a.action}<//>`}>
-    ${a.text && html`<p>${a.text}</p>`}${a.input && html`<${Field} label=${a.label}><input type="text" value=${value} maxlength="160" onInput=${e => set(e.currentTarget.value)} onKeyDown=${e => e.key === 'Enter' && ok()} /><//>`}<//>`;
+    ${a.text && html`<p>${a.text}</p>`}${a.input && html`<${Field} label=${a.label}><input type="text" value=${value} maxlength="160" onInput=${e => set(e.currentTarget.value)} onKeyDown=${e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } }} /><//>`}<//>`;
 }
 export function Menu({ items, label = 'More actions', icon = 'more', text }) {
   const [open, set] = useState(false), ref = useRef();

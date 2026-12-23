@@ -2,6 +2,7 @@ import { html, useState, useEffect } from '../ui/html.js';
 import { href, go } from '../ui/router.js';
 import { Button, LinkButton, Menu, Sheet, Field, Segments, Select, Progress, Empty, Photo, confirm, tell, download, FileButton } from '../ui/parts.js';
 import { Icon } from '../ui/icons.js';
+import { reveal } from '../ui/reveal.js';
 import { state, liveProjects, openProject, createProject, updateProject, duplicateProject, deleteProject, restoreProject, purgeProject, addProjects, toast, changed, loadImages, migrateLegacy } from '../store/store.js';
 import { getImages } from '../store/db.js';
 import { imageIds } from '../store/store.js';
@@ -43,7 +44,7 @@ export function NewProject() {
   const close = () => go('projects', {}, { replace: true });
   const create = () => { createProject(name.trim() || 'Untitled production', mode, p => { if (start !== '') addTemplate(p, SCENE_TEMPLATES[start]); }); go('plan/shots', {}, { replace: true }); };
   return html`<${Sheet} title="New project" size="small" onClose=${close} footer=${html`<${Button} onClick=${close}>Cancel<//><${Button} kind="primary" onClick=${create}>Create project<//>`}>
-    <${Field} label="Name"><input type="text" value=${name} maxlength="160" placeholder="Untitled production" autofocus onInput=${e => setName(e.currentTarget.value)} onKeyDown=${e => e.key === 'Enter' && create()} /><//>
+    <${Field} label="Name"><input type="text" value=${name} maxlength="160" placeholder="Untitled production" autofocus onInput=${e => setName(e.currentTarget.value)} onKeyDown=${e => { if (e.key === 'Enter') { e.preventDefault(); create(); } }} /><//>
     <div class="field"><label>What are you making?</label><${Segments} label="Production type" value=${mode} onValue=${setMode} options=${[['video', 'Video'], ['photo', 'Photo'], ['hybrid', 'Both']]} /></div>
     <${Field} label="Start with" hint="You can add, change or remove everything later."><${Select} value=${start} onValue=${setStart} options=${[['', 'An empty scene'], ...SCENE_TEMPLATES.map((t, i) => [i, `${t.name} (${t.shots.length} shots)`])]} /><//>
   <//>`;
@@ -65,18 +66,18 @@ export function Projects() {
   const list = all.filter(p => p !== current && (filter === 'all' || (filter === 'completed') === (p.status === 'completed'))).sort((a, b) => b.updated.localeCompare(a.updated));
   const open = async p => { await openProject(p.id); go('plan/shots'); };
   const menu = p => html`<${Menu} label=${'Actions for ' + p.name} items=${[
-    ['Duplicate as a new plan', async () => { const c = await duplicateProject(p.id); await openProject(c.id); toast(`Created “${c.name}”`); }],
+    ['Duplicate as a new plan', async () => { const c = await duplicateProject(p.id); await openProject(c.id); toast(`Created “${c.name}”`); reveal('current'); }],
     ['Export plan', () => exportProject(p, { progress: false })], ['Export with progress and notes', () => exportProject(p, { progress: true })],
-    [p.status === 'completed' ? 'Reopen' : 'Mark as finished', () => updateProject(p.id, x => { x.status = x.status === 'completed' ? 'active' : 'completed'; })],
+    [p.status === 'completed' ? 'Reopen' : 'Mark as finished', () => { const was = p.status; updateProject(p.id, x => { x.status = was === 'completed' ? 'active' : 'completed'; }); toast(was === 'completed' ? `Reopened “${p.name}”` : `Finished “${p.name}”`, { label: 'Undo', run: () => updateProject(p.id, x => { x.status = was; }) }); }],
     ['Delete', () => { deleteProject(p.id); toast(`Deleted “${p.name}”. Kept for 30 days.`, { label: 'Undo', run: () => restoreProject(p.id) }); }, { danger: true }]]} />`;
   return html`<main class="page" id="main"><div class="page-head"><h1>Projects</h1><div class="row"><${FileButton} accept=".json,application/json" icon="share" onFile=${importFile}>Import<//><${LinkButton} kind="primary" icon="plus" href=${href('projects', { new: 1 })}>New project<//></div></div>
     <${Notice} />
     ${!all.length ? html`<${Empty} title="Plan your first shoot" action=${html`<${LinkButton} kind="primary" href=${href('projects', { new: 1 })}>New project<//><${LinkButton} href=${href('library/shots')}>Browse shot types<//>`}>List the shots you need, tick them off on location, and see what is missing before you leave. Everything stays on this device.<//>` : html`
-      ${current && html`<div class="current-wrap"><${Current} p=${current} /><div class="corner">${menu(current)}</div></div>`}
+      ${current && html`<div class="current-wrap" data-at="current"><${Current} p=${current} /><div class="corner">${menu(current)}</div></div>`}
       ${all.length > (current ? 1 : 0) && html`<div class="section-head"><h2>${current ? 'Other projects' : 'All projects'}</h2><${Segments} label="Show" value=${filter} onValue=${setFilter} options=${FILTERS} /></div>
       ${list.length ? html`<ul class="project-grid">${list.map(p => { const s = stats(p.shots); return html`<li key=${p.id} class="project"><button type="button" class="project-open" onClick=${() => open(p)}><span class="project-cover"><${Cover} p=${p} /></span><span class="project-text"><b>${p.name}</b><small>${STATUS[p.status]} · ${MODE_NAME[p.mode]} · ${s.total ? `${s.done}/${s.total} shots` : 'No shots yet'}</small></span></button>${menu(p)}</li>`; })}</ul>` : html`<p class="muted">No projects here.</p>`}`}`}
-    ${deleted.length > 0 && html`<div class="section-head"><${Button} kind="ghost" icon="trash" aria-expanded=${bin} onClick=${() => setBin(!bin)}>Recently deleted (${deleted.length})<//></div>
-      ${bin && html`<ul class="rows">${deleted.map(p => html`<li key=${p.id}><span class="grow"><b>${p.name}</b><small>Deleted ${new Date(p.deletedAt).toLocaleDateString()}. Removed for good after 30 days.</small></span><${Button} small onClick=${() => restoreProject(p.id)}>Restore<//><${Button} small kind="danger" onClick=${async () => { if (await confirm('Delete for good?', `“${p.name}” and its pictures will be removed from this device. This cannot be undone.`, 'Delete for good', true)) purgeProject(p.id); }}>Delete<//></li>`)}</ul>`}`}
+    ${deleted.length > 0 && html`<div class="section-head"><${Button} kind="ghost" icon="trash" aria-expanded=${bin} onClick=${() => { setBin(!bin); if (!bin) reveal('bin', { mark: false }); }}>Recently deleted (${deleted.length})<//></div>
+      ${bin && html`<ul class="rows" data-at="bin">${deleted.map(p => html`<li key=${p.id}><span class="grow"><b>${p.name}</b><small>Deleted ${new Date(p.deletedAt).toLocaleDateString()}. Removed for good after 30 days.</small></span><${Button} small onClick=${() => { restoreProject(p.id); toast(`Restored “${p.name}”`, { label: 'Open', run: () => open(p) }); }}>Restore<//><${Button} small kind="danger" onClick=${async () => { if (await confirm('Delete for good?', `“${p.name}” and its pictures will be removed from this device. This cannot be undone.`, 'Delete for good', true)) purgeProject(p.id); }}>Delete<//></li>`)}</ul>`}`}
   </main>`;
 }
 

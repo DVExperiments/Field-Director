@@ -1,6 +1,6 @@
 # Testing report
 
-Version 43.0.0, tested in Chromium on Linux with a local web server. The final run used the unpacked release package. Repeat it with the commands in the [README](../README.md).
+Version 43.1.0, tested in Chromium on Linux with a local web server. The final run used version 43.0.1 with the 43.1.0 update copied over it. Repeat it with the commands in the [README](../README.md).
 
 ## Result
 
@@ -10,10 +10,12 @@ Version 43.0.0, tested in Chromium on Linux with a local web server. The final r
 | Planner | 13 | 0 | 0 |
 | Data, files and tabs | 12 | 0 | 0 |
 | Shoot, gear, library, settings | 10 | 0 | 0 |
+| New and opened items appear in view | 7 | 0 | 0 |
+| Refinements in 43.1 | 7 | 0 | 0 |
 | Your scenarios | 4 | 0 | 0 |
 | Screen sizes | 5 | 0 | 0 |
 | Contrast, offline, updates, scale | 6 | 0 | 0 |
-| **Total** | **93** | **0** | **0** |
+| **Total** | **107** | **0** | **0** |
 
 Most browser tests also fail if the page reports an error or contacts an outside site.
 
@@ -38,6 +40,8 @@ These were scripted runs through the real interface. **No person other than the 
 | Requests to load the app | 41 | 6 |
 | First shot on a 390 × 844 phone | 1,545 px down | 306 to 336 px down |
 | Capture button on that phone | 1,094 px down, off screen | Ends at 834 px, on screen |
+| Name field after pressing Edit on gear, desktop | 2,166 px down, off screen | 104 px down |
+| The same on a phone | 3,367 px down, off screen | 104 px down |
 | Reference pictures before saving failed | About 38 | 60 stored, limit not reached |
 | Draw the storyboard with about 500 shots | 192 ms | 54 ms |
 | Mark a shot with about 500 shots | 22 ms | 69 ms |
@@ -50,6 +54,8 @@ Marking a shot in a very long list is slower than before, though still quick.
 - Ticked recipe steps were archived on reload.
 - A dialog could wipe the first characters typed into it, and ignored Escape for an instant.
 - At 320 px some pages scrolled sideways, and some labels overlapped in the shot editor.
+- Pressing Enter to name a kit opened the box again. Version 43.0.0 had this fault, because its tests clicked the button instead.
+- In 43.0.0, new scenes, shots and sessions could be added below the visible page.
 - On a phone held sideways, the header left too little room in Shoot.
 
 ## Version 42's own tests

@@ -1,5 +1,31 @@
 # Changelog
 
+## 43.1.0
+
+- **Shoot:** Edit shot opens over Shoot. Done returns you to the shot you ended on.
+- **Shots:** Choose one camera for many shots in one step, from the "Choose a camera" reminder or the ••• menu. It can cover uncaptured shots without a camera, every uncaptured shot, or every shot. One Undo takes it back.
+- **Review:** Finish and Export come straight after the summary. Only the first four missing essential shots show until you ask for the rest.
+- **Gear:** Add from my gear has a search once it lists more than six items. Search by name or kind, and press Enter when one is left.
+
+## 43.0.1
+
+### Fixed
+- Anything you create or open now appears where you can see it: scenes, shots, kits, interview questions, practice sessions, drawn exercises, duplicated projects and recently deleted projects. The page moves only when it has to, and outlines the new item briefly.
+- Pressing Enter to name a kit or a scene no longer opens the same box again.
+- "Add a scene" in Storyboard did nothing you could see, because empty scenes were hidden. They now show, with a link to add shots. They are left out of the printout.
+- On phones, the last button on a page can be scrolled clear of a message.
+
+### Gear
+- The editor starts with the name and details. The photo moved to the end.
+- After adding an item, **Edit details** opens it directly. You no longer look for it in the list.
+- Gear you own can be edited from This project without leaving it.
+- Something added from a catalogue search opens straight away so you can set its kind.
+
+### Smaller changes
+- "Set the target length" and "checklist items still open" lead to that exact field, not the top of the page.
+- Entry boxes stay on screen while the list above them grows.
+- Finishing a project from its menu confirms it and offers Undo.
+
 ## 43.0.0
 
 ### Fixed
