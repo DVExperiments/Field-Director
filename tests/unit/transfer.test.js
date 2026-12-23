@@ -45,3 +45,9 @@ test('hostile values are cleaned', () => {
 test('one damaged project in a backup is reported, the rest restored', () => { const b = T.backupFile({ projects: [blankProject('Good'), { name: 'Bad one' }], images: {}, gear: {}, lab: {}, portfolio: {}, styles: [], settings: {} }), r = T.readFile(b); assert.equal(r.entries.length, 1); assert.deepEqual(r.skipped, ['Bad one']); });
 test('spreadsheet export escapes quotes and disarms formulas', () => { const p = blankProject('x'); M.addShot(p, { title: '=SUM(A1)', notes: 'He said "go"' }); const csv = T.shotCSV(p); assert.ok(csv.includes(`"'=SUM(A1)"`)); assert.ok(csv.includes('He said ""go""')); assert.equal(csv.split('\r\n').length, 2); });
 test('text report covers what is missing', () => { const p = blankProject('Shoot'); M.addShot(p, { title: 'Hero', essential: true }); const r = T.reportText(p); assert.match(r, /1 essential remaining/); assert.match(r, /NOT CAPTURED\n\[ \] Hero \*/); });
+test('your own cover travels with the project, and a missing one falls back', () => {
+  const p = blankProject('Cover', 'video'); p.cover = 'own'; p.coverImageId = 'cov1'; const read = f => T.readFile(JSON.parse(JSON.stringify(f))).entries[0];
+  const back = read(T.planFile(p, { cov1: pic, stray: pic })); assert.equal(back.project.cover, 'own'); assert.deepEqual(back.images, { cov1: pic });
+  const copy = T.asCopy(back); assert.notEqual(copy.project.coverImageId, 'cov1'); assert.deepEqual(copy.images, { [copy.project.coverImageId]: pic });
+  for (const f of [T.planFile(p, { cov1: pic }, { pictures: false }), T.planFile(p, {})]) { const x = read(f); assert.equal(x.project.cover, 'auto'); assert.equal(x.project.coverImageId, undefined); assert.deepEqual(x.images, {}); }
+});

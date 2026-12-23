@@ -96,6 +96,7 @@ export function normaliseProject(raw) {
   if (raw.deletedAt) p.deletedAt = str(raw.deletedAt, '', 40);
   p.defaultMedia = p.mode === 'hybrid' ? oneOf(raw.defaultMedia, ['photo', 'video'], 'video') : p.mode;
   p.cover = oneOf(raw.cover, COVERS.map(c => c[0]), 'auto');
+  if (raw.cover === 'own' && safeId(raw.coverImageId)) setCover(p, 'own', raw.coverImageId);
   p.colourBy = oneOf(raw.colourBy, COLOUR_MODES, 'none');
   const b = isRecord(raw.brief) ? raw.brief : {};
   for (const k of ['objectives', 'audience', 'deliverables', 'requirements', 'format', 'location']) p.brief[k] = str(b[k], p.brief[k]);
@@ -134,6 +135,10 @@ export function sortShots(p) {
 
 /* ---------- v9–v42 ---------- */
 
+/** A project's cover: one of COVERS, or 'own' with the id of a stored picture. */
+export function setCover(p, cover, imageId) { p.cover = cover; if (cover === 'own') p.coverImageId = imageId; else delete p.coverImageId; }
+/** Every stored picture a project uses. Anything not listed here is cleaned up. */
+export const pictureIds = p => [...new Set([p.coverImageId, ...p.shots.map(s => s.imageId)].filter(Boolean))];
 const LEGACY_KNOWN = new Set(['project', 'board', 'stages', 'cameras', 'gear', 'productionMode', 'defaultMedia', 'goal', 'format', 'location', 'duration', 'timeline', 'activeCamera', 'colorMode', 'cover', 'interviewQuestions', 'members', 'takes', 'notes', 'filter', 'fcDay']);
 const VAGUE_LOCATIONS = ['Mixed', 'Outdoor / unknown'];
 

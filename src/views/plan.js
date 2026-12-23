@@ -1,11 +1,12 @@
 import { html, useState } from '../ui/html.js';
-import { href, go } from '../ui/router.js';
+import { href, go, setQuery } from '../ui/router.js';
+import { Cover, coverName } from './cover.js';
 import { Tabs, Button, LinkButton, Field, Text, Num, Select, Segments, Check, Progress, Empty, Menu, download, tell, confirm } from '../ui/parts.js';
 import { Icon } from '../ui/icons.js';
 import { reveal, keepInView } from '../ui/reveal.js';
 import { state, edit, editSettings, toast, imageIds } from '../store/store.js';
 import { stats, pacing, nextSteps, setMode, sceneShots, projectKit, percent, findShot } from '../model/project.js';
-import { TIMELINES, COVERS } from '../data/shots.js';
+import { TIMELINES } from '../data/shots.js';
 import { uid, clock, duration, plural, nowISO } from '../model/util.js';
 import { shotCSV, shotListText, reportText, fileSlug } from '../model/transfer.js';
 import { Shots } from './shots.js';
@@ -35,7 +36,7 @@ function Brief({ p }) {
         <${Field} label="Final frame rate" hint="New shots use this"><${Select} value=${p.brief.timeline} options=${TIMELINES.map(f => [f, f + ' fps'])} onValue=${v => set('timeline', +v)} /><//></div>`}
       <${Field} label="Shape or output"><${Text} value=${p.brief.format} list="formats" onValue=${v => set('format', v)} /><//><datalist id="formats">${['16:9', '9:16', '1:1', '4:5', '2.39:1', '16:9 and 9:16', 'Digital photographs', 'Prints'].map(f => html`<option value=${f} />`)}</datalist>
       <${Field} label="Main location"><${Text} value=${p.brief.location} onValue=${v => set('location', v)} /><//>
-      <${Field} label="Project picture"><${Select} value=${p.cover} options=${COVERS.map(c => [c[0], c[1]])} onValue=${v => edit(d => { d.cover = v; })} /><//></section>
+      <div class="field"><label>Cover</label><div class="cover-row"><span class="project-cover"><${Cover} p=${p} /></span><span class="grow">${coverName(p)}</span><${Button} onClick=${() => setQuery({ cover: p.id })}>Change cover<//></div></div></section>
     <${Tasks} p=${p} />
   </div></div>`;
 }

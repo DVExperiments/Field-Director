@@ -1,21 +1,22 @@
 # Testing report
 
-Version 43.1.0, tested in Chromium on Linux with a local web server. The final run used version 43.0.1 with the 43.1.0 update copied over it. Repeat it with the commands in the [README](../README.md).
+Version 43.2.0, tested in Chromium on Linux with a local web server. The final run used version 43.1.0 with the 43.2.0 update copied over it. Repeat it with the commands in the [README](../README.md).
 
 ## Result
 
 | Suite | Passed | Failed | Skipped |
 |---|---|---|---|
-| Data rules (`npm test`) | 43 | 0 | 0 |
+| Data rules (`npm test`) | 44 | 0 | 0 |
 | Planner | 13 | 0 | 0 |
 | Data, files and tabs | 12 | 0 | 0 |
 | Shoot, gear, library, settings | 10 | 0 | 0 |
 | New and opened items appear in view | 7 | 0 | 0 |
 | Refinements in 43.1 | 7 | 0 | 0 |
+| Project covers | 5 | 0 | 0 |
 | Your scenarios | 4 | 0 | 0 |
 | Screen sizes | 5 | 0 | 0 |
 | Contrast, offline, updates, scale | 6 | 0 | 0 |
-| **Total** | **107** | **0** | **0** |
+| **Total** | **113** | **0** | **0** |
 
 Most browser tests also fail if the page reports an error or contacts an outside site.
 

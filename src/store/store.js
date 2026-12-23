@@ -9,7 +9,7 @@
  */
 import * as db from './db.js';
 import { clone, uid, nowISO } from '../model/util.js';
-import { normaliseProject, blankProject } from '../model/schema.js';
+import { normaliseProject, blankProject, pictureIds } from '../model/schema.js';
 import { normaliseGearStore, emptyGear } from '../model/gear.js';
 import { normaliseLab, emptyLab, normalisePortfolio, emptyPortfolio, normaliseStyles } from '../model/library.js';
 import { readLegacyRecords, asCopy, LEGACY_KEYS } from '../model/transfer.js';
@@ -184,7 +184,7 @@ export async function restore(file, sections) {
 }
 
 /* ---------- images ---------- */
-export const imageIds = p => [...new Set(p.shots.map(s => s.imageId).filter(Boolean))];
+export const imageIds = pictureIds;
 export async function loadImages(p) {
   const need = imageIds(p).filter(id => !state.images[id]); if (!need.length || !state.persistent) return;
   Object.assign(state.images, await db.getImages(need)); changed();

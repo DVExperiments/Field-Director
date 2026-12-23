@@ -7,7 +7,7 @@
 | Home dashboard, quick tools | Projects, and next steps on the current project | Merged |
 | Project create, switch, duplicate, finish, reopen | Projects, and the project menu in the header | Kept |
 | Project delete | Projects, recoverable for 30 days | Changed |
-| Project backgrounds | Plan, Brief, Project picture | Kept |
+| Project backgrounds | Change cover, on Projects and in Plan, Brief. Your own photo can be used | Kept |
 | Storyboard, sequence strip | Plan, Shots, Scenes and Storyboard and Timeline | Kept |
 | Shot List | Plan, Shots, List | Kept |
 | Colour by camera, lens or hand | Plan, Shots, the ••• menu | Kept |

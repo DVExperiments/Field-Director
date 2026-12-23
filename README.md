@@ -1,6 +1,6 @@
 # Field Director 43
 
-Version 43.1.0. If you already use an earlier version 43, replace the files in the same way and press **Reload** when the app says a new version is ready.
+Version 43.2.0. If you already use an earlier version 43, replace the files in the same way and press **Reload** when the app says a new version is ready.
 
 Plan, shoot and review photo and video productions. It runs in the browser, keeps everything on the device, and needs no account.
 

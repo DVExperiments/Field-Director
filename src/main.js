@@ -6,6 +6,7 @@ import { Button, Menu, Toast, AskHost, Empty, LinkButton } from './ui/parts.js';
 import { state, start, active, liveProjects, openProject, undo, redo, flush, subscribe } from './store/store.js';
 import { registerWorker, worker, applyUpdate } from './ui/offline.js';
 import { Projects, NewProject } from './views/projects.js';
+import { ChangeCover } from './views/cover.js';
 import { Plan } from './views/plan.js';
 import { Shoot } from './views/shoot.js';
 import { Gear } from './views/gear.js';
@@ -34,6 +35,7 @@ function App() {
   useEffect(() => { const t = state.settings.theme; if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()); }, [state.settings.theme, state.ready]);
   if (!state.ready) return html`<div class="boot">Opening your projects</div>`;
   const needs = !project && (section === 'plan' || section === 'shoot'), shooting = section === 'shoot' && project;
+  const covering = route.q.cover && liveProjects().find(p => p.id === route.q.cover);
   const page = needs ? html`<main class="page" id="main"><${NoProject} title=${section === 'plan' ? 'Nothing to plan yet' : 'Nothing to shoot yet'} /></main>`
     : section === 'plan' ? html`<${Plan} key=${project.id} p=${project} route=${route} />` : section === 'shoot' ? html`<${Shoot} key=${project.id} p=${project} route=${route} />`
     : section === 'gear' ? html`<${Gear} p=${project} route=${route} />` : section === 'library' ? html`<${Library} p=${project} route=${route} />` : section === 'settings' ? html`<${Settings} route=${route} />` : html`<${Projects} route=${route} />`;
@@ -47,7 +49,7 @@ function App() {
       ${state.save === 'error' && html`<div class="banner error" role="alert"><span><b>Your latest changes are not saved.</b> ${state.saveError} Keep this page open and export a backup now.</span><${LinkButton} small href=${href('settings')}>Back up<//></div>`}
       ${worker.update && html`<div class="banner"><span>A new version of Field Director is ready.</span><${Button} small onClick=${async () => { await flush(); applyUpdate(); }}>Reload<//></div>`}
       ${page}
-    </div>${section === 'projects' && route.q.new && html`<${NewProject} />`}<${Toast} /><${AskHost} />`;
+    </div>${section === 'projects' && route.q.new && html`<${NewProject} />`}${covering && html`<${ChangeCover} key=${covering.id} p=${covering} />`}<${Toast} /><${AskHost} />`;
 }
 
 addEventListener('keydown', e => {

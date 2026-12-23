@@ -1,5 +1,11 @@
 # Changelog
 
+## 43.2.0
+
+- **Change cover** is on the project's picture, in the ••• menu of every project, and in Plan, Brief. Covers are chosen from pictures, not a list of names.
+- Your own photo can be the cover. It is kept when you duplicate, export, import or back up the project. Leaving pictures out of a plan file leaves the cover photo out too.
+- New project has an optional cover.
+
 ## 43.1.0
 
 - **Shoot:** Edit shot opens over Shoot. Done returns you to the shot you ended on.

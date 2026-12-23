@@ -1,6 +1,6 @@
 /* Files in and out. Reading never writes anything: it returns a description the UI can show before importing. */
 import { isRecord, clone, uid, nowISO, isImageData, clock, plural } from './util.js';
-import { normaliseProject, fromLegacy, looksLegacy, STATUSES } from './schema.js';
+import { normaliseProject, fromLegacy, looksLegacy, STATUSES, pictureIds, setCover } from './schema.js';
 import { findGear, findScene, settingsOf, shutterText, stats, projectKit, settingsSummary, percent } from './project.js';
 import { normaliseGearStore } from './gear.js';
 import { normaliseLab, normalisePortfolio, normaliseStyles } from './library.js';
@@ -11,12 +11,12 @@ export const BACKUP_FORMAT = 'field-director-device-backup', BACKUP_VERSION = 2;
 export const MAX_FILE = 64 * 1024 * 1024;
 
 /* ---------- writing ---------- */
-const withImages = (project, images) => { const p = clone(project), used = {}; for (const s of p.shots) if (s.imageId && images[s.imageId]) used[s.imageId] = images[s.imageId]; return { project: p, images: used }; };
+const withImages = (project, images) => { const p = clone(project), used = {}; for (const id of pictureIds(p)) if (images[id]) used[id] = images[id]; return { project: p, images: used }; };
 
 /** Plan file for another person or device. */
 export function planFile(project, images = {}, { progress = false, pictures = true } = {}) {
   const out = withImages(project, pictures ? images : {}), p = out.project;
-  if (!pictures) for (const s of p.shots) delete s.imageId;
+  if (!pictures) { for (const s of p.shots) delete s.imageId; if (p.coverImageId) setCover(p, 'auto'); }
   if (!progress) {
     for (const s of p.shots) { s.done = false; delete s.doneAt; }
     p.log = { notes: '', takes: [] }; p.interviews.people = []; p.kit.packed = {}; p.tasks.forEach(t => { t.done = false; }); p.status = 'draft';
@@ -60,6 +60,7 @@ export function readFile(raw) {
 }
 function current(p, images) {
   const project = normaliseProject(p), kept = {};
+  if (project.coverImageId) { if (isImageData(images?.[project.coverImageId])) kept[project.coverImageId] = images[project.coverImageId]; else setCover(project, 'auto'); }
   for (const s of project.shots) if (s.imageId) { if (isImageData(images?.[s.imageId])) kept[s.imageId] = images[s.imageId]; else delete s.imageId; }
   return { project, images: kept };
 }
@@ -91,7 +92,9 @@ export function readLegacyRecords(r) {
 export function asCopy({ project, images }) {
   const p = clone(project), map = {}, out = {};
   p.id = uid(); p.rev = 0; delete p.deletedAt;
-  for (const s of p.shots) if (s.imageId) { map[s.imageId] ||= uid(); out[map[s.imageId]] = images[s.imageId]; s.imageId = map[s.imageId]; }
+  for (const id of pictureIds(p)) { map[id] = uid(); out[map[id]] = images[id]; }
+  if (p.coverImageId) p.coverImageId = map[p.coverImageId];
+  for (const s of p.shots) if (s.imageId) s.imageId = map[s.imageId];
   return { project: p, images: out };
 }
 

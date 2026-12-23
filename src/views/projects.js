@@ -1,28 +1,20 @@
 import { html, useState, useEffect } from '../ui/html.js';
-import { href, go } from '../ui/router.js';
-import { Button, LinkButton, Menu, Sheet, Field, Segments, Select, Progress, Empty, Photo, confirm, tell, download, FileButton } from '../ui/parts.js';
+import { href, go, setQuery } from '../ui/router.js';
+import { Button, LinkButton, Menu, Sheet, Field, Segments, Select, Progress, Empty, confirm, tell, download, FileButton } from '../ui/parts.js';
 import { Icon } from '../ui/icons.js';
 import { reveal } from '../ui/reveal.js';
+import { Cover, CoverField, coverOf } from './cover.js';
+import { setCover } from '../model/schema.js';
 import { state, liveProjects, openProject, createProject, updateProject, duplicateProject, deleteProject, restoreProject, purgeProject, addProjects, toast, changed, loadImages, migrateLegacy } from '../store/store.js';
 import { getImages } from '../store/db.js';
 import { imageIds } from '../store/store.js';
 import { stats, nextSteps, pacing, addTemplate, queue } from '../model/project.js';
-import { COVERS, SCENE_TEMPLATES, shotType } from '../data/shots.js';
+import { SCENE_TEMPLATES } from '../data/shots.js';
 import { asCopy, planFile, fileSlug, readFile, MAX_FILE } from '../model/transfer.js';
 import { plural, clock } from '../model/util.js';
 
 export const MODE_NAME = { video: 'Video', photo: 'Photo', hybrid: 'Photo and video' };
 const STATUS = { draft: 'Planning', active: 'Shooting', completed: 'Finished' };
-/** The project's picture: chosen background, or whatever is up next. */
-export function coverOf(p) {
-  if (p.cover === 'none') return {};
-  if (p.cover !== 'auto') { const slug = COVERS.find(c => c[0] === p.cover)?.[2]; if (slug) return { photo: slug }; }
-  const next = p.shots.find(s => !s.done && (s.photo || s.imageId)) || p.shots.find(s => s.photo || s.imageId);
-  if (next) return { photo: next.photo, imageId: next.imageId };
-  const first = p.shots.find(s => !s.done) || p.shots[0]; return first ? { photo: shotType(first.type).photos[0][0] } : {};
-}
-const Cover = ({ p }) => { const c = coverOf(p), own = c.imageId && state.images[c.imageId]; return own ? html`<img src=${own} alt="" />` : c.photo ? html`<${Photo} id=${c.photo} alt="" fallback=${html`<${Icon} name="projects" />`} />` : html`<${Icon} name=${p.mode === 'photo' ? 'camera' : 'shoot'} />`; };
-
 export async function importFile(file) {
   if (file.size > MAX_FILE) throw new Error('This file is larger than 64 MB.');
   let raw; try { raw = JSON.parse(await file.text()); } catch { throw new Error('This file is not a readable project. It may be incomplete or damaged. Nothing was changed.'); }
@@ -40,19 +32,20 @@ export async function shareProject(p, { pictures = true } = {}) { const images =
 export async function exportProject(p, options) { const images = await getImages(imageIds(p)).catch(() => state.images); download(`${fileSlug(p.name)}${options.progress ? '-with-progress' : '-plan'}.json`, JSON.stringify(planFile(p, images, options))); }
 
 export function NewProject() {
-  const [name, setName] = useState(''), [mode, setMode] = useState(state.settings.defaultMode), [start, setStart] = useState('');
+  const [name, setName] = useState(''), [mode, setMode] = useState(state.settings.defaultMode), [start, setStart] = useState(''), [cover, pickCover] = useState(['auto']);
   const close = () => go('projects', {}, { replace: true });
-  const create = () => { createProject(name.trim() || 'Untitled production', mode, p => { if (start !== '') addTemplate(p, SCENE_TEMPLATES[start]); }); go('plan/shots', {}, { replace: true }); };
+  const create = () => { createProject(name.trim() || 'Untitled production', mode, p => { setCover(p, ...cover); if (start !== '') addTemplate(p, SCENE_TEMPLATES[start]); }); go('plan/shots', {}, { replace: true }); };
   return html`<${Sheet} title="New project" size="small" onClose=${close} footer=${html`<${Button} onClick=${close}>Cancel<//><${Button} kind="primary" onClick=${create}>Create project<//>`}>
     <${Field} label="Name"><input type="text" value=${name} maxlength="160" placeholder="Untitled production" autofocus onInput=${e => setName(e.currentTarget.value)} onKeyDown=${e => { if (e.key === 'Enter') { e.preventDefault(); create(); } }} /><//>
     <div class="field"><label>What are you making?</label><${Segments} label="Production type" value=${mode} onValue=${setMode} options=${[['video', 'Video'], ['photo', 'Photo'], ['hybrid', 'Both']]} /></div>
     <${Field} label="Start with" hint="You can add, change or remove everything later."><${Select} value=${start} onValue=${setStart} options=${[['', 'An empty scene'], ...SCENE_TEMPLATES.map((t, i) => [i, `${t.name} (${t.shots.length} shots)`])]} /><//>
+    <${CoverField} p=${{ mode, shots: [], cover: cover[0], coverImageId: cover[1] }} onPick=${(...c) => pickCover(c)} />
   <//>`;
 }
 
 function Current({ p }) {
   const s = stats(p.shots), steps = nextSteps(p, state.gear.items), pace = pacing(p), next = queue(p, { show: 'left' })[0];
-  return html`<section class="current"><div class="current-cover"><${Cover} p=${p} /></div><div class="current-body">
+  return html`<section class="current"><div class="current-cover"><${Cover} p=${p} /><${Button} small icon="image" onClick=${() => setQuery({ cover: p.id })}>Change cover<//></div><div class="current-body">
     <p class="meta">${STATUS[p.status]} · ${MODE_NAME[p.mode]}</p><h2><a href=${href('plan/shots')}>${p.name}</a></h2>
     ${s.total > 0 && html`<${Progress} value=${s.done} max=${s.total} label="Shots captured" /><p>${s.done} of ${plural(s.total, 'shot')} captured${s.essentialLeft ? `, ${s.essentialLeft} essential left` : ''}${s.video ? `. Planned edit ${clock(pace.edit)}${pace.target ? ` of ${clock(pace.target)}` : ''}` : ''}</p>`}
     <div class="row"><${LinkButton} kind=${s.total && s.done < s.total && p.status === 'active' ? '' : 'primary'} href=${href('plan/shots')}>Plan<//>${next && html`<${LinkButton} kind=${p.status === 'active' ? 'primary' : ''} href=${href('shoot')}>${s.done ? 'Continue shooting' : 'Start shooting'}<//>`}</div>
@@ -62,11 +55,11 @@ function Current({ p }) {
 const FILTERS = [['open', 'In progress'], ['completed', 'Finished'], ['all', 'All']];
 export function Projects() {
   const [filter, setFilter] = useState('open'), [bin, setBin] = useState(false), all = liveProjects(), deleted = state.projects.filter(p => p.deletedAt), current = all.find(p => p.id === state.settings.activeId);
-  useEffect(() => { all.forEach(p => { const c = coverOf(p); if (c.imageId && !state.images[c.imageId]) loadImages(p); }); }, [all.length]);
+  useEffect(() => { all.forEach(p => { const c = coverOf(p); if (c.imageId && !state.images[c.imageId]) loadImages(p); }); }, [all.map(p => coverOf(p).imageId || '').join()]);
   const list = all.filter(p => p !== current && (filter === 'all' || (filter === 'completed') === (p.status === 'completed'))).sort((a, b) => b.updated.localeCompare(a.updated));
   const open = async p => { await openProject(p.id); go('plan/shots'); };
   const menu = p => html`<${Menu} label=${'Actions for ' + p.name} items=${[
-    ['Duplicate as a new plan', async () => { const c = await duplicateProject(p.id); await openProject(c.id); toast(`Created “${c.name}”`); reveal('current'); }],
+    ['Change cover', () => setQuery({ cover: p.id })], ['Duplicate as a new plan', async () => { const c = await duplicateProject(p.id); await openProject(c.id); toast(`Created “${c.name}”`); reveal('current'); }],
     ['Export plan', () => exportProject(p, { progress: false })], ['Export with progress and notes', () => exportProject(p, { progress: true })],
     [p.status === 'completed' ? 'Reopen' : 'Mark as finished', () => { const was = p.status; updateProject(p.id, x => { x.status = was === 'completed' ? 'active' : 'completed'; }); toast(was === 'completed' ? `Reopened “${p.name}”` : `Finished “${p.name}”`, { label: 'Undo', run: () => updateProject(p.id, x => { x.status = was; }) }); }],
     ['Delete', () => { deleteProject(p.id); toast(`Deleted “${p.name}”. Kept for 30 days.`, { label: 'Undo', run: () => restoreProject(p.id) }); }, { danger: true }]]} />`;
