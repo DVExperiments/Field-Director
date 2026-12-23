@@ -1,5 +1,5 @@
 /* Offline support. The app shell is cached as one release; library photos are cached as they are viewed. */
-const RELEASE = 'field-director-app-43.2.0-42e39924', PHOTOS = 'field-director-photos-1', SHELL = ["index.html","app.js","app.css","manifest.json","icon.svg"];
+const RELEASE = 'field-director-app-44.0.0-ee6cd0c4', PHOTOS = 'field-director-photos-1', SHELL = ["index.html","app.js","app.css","manifest.json","icon.svg"];
 const ours = name => name.startsWith('field-director-') || /^field-director-v\d+/.test(name);
 
 self.addEventListener('install', e => e.waitUntil((async () => {

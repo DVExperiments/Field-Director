@@ -2,12 +2,14 @@
 import { html, useState, useEffect, useRef } from '../ui/html.js';
 import { setQuery, href } from '../ui/router.js';
 import { Button, LinkButton, Field, Num, Select, Segments, Check, External } from '../ui/parts.js';
-import { edit, toast, state } from '../store/store.js';
-import { findShot, updateShot, settingsOf, shutterText, parseShutter } from '../model/project.js';
+import { edit, toast, state, usedResource } from '../store/store.js';
+import { findShot, findGear, updateShot, settingsOf, shutterText, parseShutter } from '../model/project.js';
 import * as X from '../model/exposure.js';
 import { cameraProfile } from '../model/gear.js';
 import { CAMERA_PROFILES } from '../data/profiles.js';
 import { RATES, TIMELINES, WHITE_BALANCE } from '../data/shots.js';
+import { normalisePreset, capturePreset } from '../model/resources.js';
+import { PresetSelect, openSave } from './templates.js';
 
 const initial = (shot, p) => { const e = shot ? settingsOf(shot) : {}, fps = shot?.fps || p?.brief.timeline || 25; return { video: shot ? shot.media === 'video' : p?.mode !== 'photo', fps, unknown: 'iso', ev: e.ev ?? 9, nd: e.nd ?? 0, comp: 0, aperture: e.aperture ?? 5.6, shutter: e.shutter ?? (shot?.media === 'photo' ? 250 : X.shutterFor(fps)), iso: e.iso ?? 100, wb: e.wb ?? '', source: e.source || 'Bright interior, estimated' }; };
 export function Exposure({ p, route }) {
@@ -18,6 +20,8 @@ function Calculator({ p, shot }) {
   const [v, setV] = useState(() => initial(shot, p)), [ref, setRef] = useState({ aperture: 5.6, shutter: 125, iso: 100, nd: 0 }), [useRefShot, setUse] = useState(false), set = patch => setV(x => ({ ...x, ...patch }));
   const r = X.solve(v), warn = X.warnings(r, { fps: v.video ? v.fps : 0 }), sane = [r.aperture, r.shutter, r.iso].every(Number.isFinite) && r.aperture >= 0.7 && r.aperture <= 64 && r.shutter <= 32000 && r.iso >= 25 && r.iso <= 409600;
   const round = { aperture: +r.aperture.toFixed(1), shutter: r.shutter < 1 ? r.shutter : Math.round(r.shutter), iso: Math.round(r.iso) }, out = { aperture: 'f/' + round.aperture, shutter: shutterText(round.shutter), iso: round.iso };
+  const start = r => { const { settings: e, fps } = r.preset, got = Object.fromEntries(Object.entries({ aperture: e.aperture, shutter: e.shutter, iso: e.iso, nd: e.nd, wb: e.wb, fps: v.video ? fps : null }).filter(([, x]) => x)); set(got); usedResource(r); toast(`Started from “${r.name}”${e[v.unknown] ? `. ${name[v.unknown].replace(' (f/)', '')} is still worked out from the light` : ''}`); };
+  const keep = () => openSave({ kind: 'camera', p, name: shot?.title || '', preset: normalisePreset({ ...(shot ? capturePreset(p, shot) : {}), media: v.video ? 'video' : 'photo', fps: v.video ? v.fps : null, settings: { ...round, nd: v.nd || null, wb: v.wb } }) });
   const save = () => { edit(d => updateShot(d, shot.id, { ...(v.video ? { fps: v.fps } : {}), settings: { ...round, nd: v.nd || null, ev: +(+v.ev).toFixed(1), wb: v.wb, source: v.source } })); toast(`Saved to “${shot.title}”`); };
   const input = { aperture: html`<${Num} min=${0.7} max=${64} allowEmpty=${false} value=${v.aperture} onValue=${x => set({ aperture: x })} />`, shutter: html`<${Num} parse=${parseShutter} format=${shutterText} allowEmpty=${false} value=${v.shutter} onValue=${x => set({ shutter: x })} />`, iso: html`<${Num} min=${25} max=${409600} allowEmpty=${false} value=${v.iso} onValue=${x => set({ iso: x })} />` }, name = { aperture: 'Aperture (f/)', shutter: 'Shutter', iso: 'ISO' };
   return html`<section class="panel"><h2>Work out exposure</h2>
@@ -30,6 +34,7 @@ function Calculator({ p, shot }) {
       ${v.video && html`<${Field} label="Frame rate" hint=${X.slowMotion(v.fps, p?.brief.timeline || 25)}><${Select} value=${v.fps} options=${RATES.map(f => [f, f + ' fps'])} onValue=${x => set({ fps: +x, ...(v.unknown !== 'shutter' ? { shutter: X.shutterFor(+x) } : {}) })} /><//>`}<${Field} label="ND filter (stops)"><${Num} min=${0} max=${20} allowEmpty=${false} value=${v.nd} onValue=${x => set({ nd: x })} /><//>
       <${Field} label="Brighter or darker (stops)"><${Num} min=${-5} max=${5} step="0.3" allowEmpty=${false} value=${v.comp} onValue=${x => set({ comp: x })} /><//><${Field} label="White balance"><${Select} value=${v.wb} options=${[['', 'Not set'], ...(v.wb && !WHITE_BALANCE.includes(v.wb) ? [v.wb] : []), ...WHITE_BALANCE]} onValue=${x => set({ wb: x })} /><//></div>
     ${shot ? html`<div class="row"><${Button} kind="primary" disabled=${!sane} onClick=${save}>Save to this shot<//><${LinkButton} href=${href('shoot', { shot: shot.id })}>Back to shoot<//></div>` : ''}
+    <div class="row presets"><${PresetSelect} aria-label="Start from a preset" placeholder="Start from a preset" media=${v.video ? 'video' : 'photo'} camera=${shot && findGear(p, shot.cameraId)?.name} onPick=${start} /><${Button} disabled=${!sane} onClick=${keep}>Save as preset<//></div>
     <details class="sub" open=${useRefShot} onToggle=${e => setUse(e.currentTarget.open)}><summary>Measure the light from a photo that looks right</summary><p class="muted">Take a well exposed photo, then copy its settings here.</p><div class="pair"><${Field} label="Aperture (f/)"><${Num} min=${0.7} max=${64} allowEmpty=${false} value=${ref.aperture} onValue=${x => setRef({ ...ref, aperture: x })} /><//><${Field} label="Shutter"><${Num} parse=${parseShutter} format=${shutterText} allowEmpty=${false} value=${ref.shutter} onValue=${x => setRef({ ...ref, shutter: x })} /><//><${Field} label="ISO"><${Num} min=${25} allowEmpty=${false} value=${ref.iso} onValue=${x => setRef({ ...ref, iso: x })} /><//><${Field} label="ND used (stops)"><${Num} min=${0} max=${20} allowEmpty=${false} value=${ref.nd} onValue=${x => setRef({ ...ref, nd: x })} /><//></div><${Button} onClick=${() => { const ev = X.evFromReference(ref); set({ ev, source: 'Measured from a reference photo' }); toast(`Light level set to EV ${ev.toFixed(1)}`); }}>Use this light level<//></details>
     <p class="muted">A calculated starting point. Round to what your camera offers and check a test clip.</p></section>`;
 }

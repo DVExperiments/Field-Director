@@ -12,11 +12,13 @@ export const sceneShots = (p, id) => p.shots.filter(s => s.sceneId === id);
 export const settingsOf = shot => shot.settings[shot.media];
 
 /* ---------- shots ---------- */
-export function addShot(p, { title = '', type, sceneId, photo, media, ...rest } = {}) {
+/** `after` places it straight after that shot in the shooting order. In the edit it joins the end of its scene. */
+export function addShot(p, { title = '', type, sceneId, photo, media, after, ...rest } = {}) {
   const kind = type || inferType(title), t = shotType(kind), camera = findGear(p, p.defaultCameraId);
   const fps = !camera?.rates?.length || camera.rates.includes(p.brief.timeline) ? p.brief.timeline : camera.rates[0];
   const shot = normaliseShot({ title: title || t.name, type: kind, sceneId: sceneId || p.scenes.at(-1).id, media: media || p.defaultMedia, move: t.move, record: t.record, edit: 3, fps, cameraId: p.defaultCameraId, photo, ...rest, id: uid() }, p);
   p.shots.push(shot);
+  if (p.shootOrder && p.shootOrder.includes(after)) p.shootOrder.splice(p.shootOrder.indexOf(after) + 1, 0, shot.id);
   sortShots(p);
   return shot;
 }
@@ -45,12 +47,14 @@ export function duplicateShot(p, id) {
   const copy = { ...clone(p.shots[i]), id: uid(), title: p.shots[i].title + ' (copy)', done: false };
   delete copy.doneAt;
   p.shots.splice(i + 1, 0, copy);
+  sortShots(p);
   return copy;
 }
 
 export function removeShots(p, ids) {
   const gone = new Set(ids);
   p.shots = p.shots.filter(s => !gone.has(s.id));
+  sortShots(p);
 }
 
 /** Put a shot at `index` within a scene. The single reorder primitive used by every view. */
@@ -106,6 +110,7 @@ export function removeScene(p, id) {
   if (p.scenes.length < 2) return false;
   p.shots = p.shots.filter(s => s.sceneId !== id);
   p.scenes = p.scenes.filter(s => s.id !== id);
+  sortShots(p);
   return true;
 }
 export function addTemplate(p, template) {
@@ -199,9 +204,9 @@ export function nextSteps(p, inventory = []) {
   return steps;
 }
 
-/** Shoot-mode queue. */
-export function queue(p, { sceneId = 'all', show = 'all' } = {}) {
-  return p.shots.filter(s => (sceneId === 'all' || s.sceneId === sceneId) && (show === 'all' || (show === 'left' ? !s.done : show === 'essential' ? s.essential && !s.done : s.done)));
+/** Shoot-mode queue, taken from whichever list of shots it is given. */
+export function queue(p, { sceneId = 'all', show = 'all', shots = p.shots } = {}) {
+  return shots.filter(s => (sceneId === 'all' || s.sceneId === sceneId) && (show === 'all' || (show === 'left' ? !s.done : show === 'essential' ? s.essential && !s.done : s.done)));
 }
 /** The next uncaptured shot after `id`, wrapping round. */
 export function nextRemaining(list, id) {
@@ -213,7 +218,7 @@ export function matches(p, s, { q = '', show = 'all', sceneId = 'all' } = {}) {
   if (sceneId !== 'all' && s.sceneId !== sceneId) return false;
   if (show === 'left' && s.done || show === 'done' && !s.done || show === 'essential' && !s.essential || show === 'issues' && !shotIssues(p, s).length) return false;
   if (!q.trim()) return true;
-  const hay = [s.title, s.notes, s.lighting, shotType(s.type).name, findScene(p, s.sceneId)?.name, findGear(p, s.cameraId)?.name, findGear(p, s.lensId)?.name].join(' ').toLowerCase();
+  const hay = [s.title, s.notes, s.lighting, s.subject, s.outfit, s.pose, s.location, findScene(p, s.sceneId)?.location, shotType(s.type).name, findScene(p, s.sceneId)?.name, findGear(p, s.cameraId)?.name, findGear(p, s.lensId)?.name].join(' ').toLowerCase();
   return q.toLowerCase().trim().split(/\s+/).every(w => hay.includes(w));
 }
 

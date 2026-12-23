@@ -7,9 +7,13 @@ import { reveal, keepInView } from '../ui/reveal.js';
 import { dragHandle } from '../ui/drag.js';
 import { state, edit, editSettings, undo, toast } from '../store/store.js';
 import * as M from '../model/project.js';
-import { SHOT_TYPES, SCENE_TEMPLATES, shotType, inferType } from '../data/shots.js';
+import { SHOT_TYPES, shotType, inferType } from '../data/shots.js';
 import { clock, duration, plural } from '../model/util.js';
 import { GearSelect, assignGear } from './gear-select.js';
+import * as S from '../model/shooting.js';
+import { BUILT_IN, searchResources } from '../model/resources.js';
+import { ShootingList, SuggestOrder, GroupSelect, Position, place, orderActions } from './shooting.js';
+import { TemplateRows, PresetSelect, apply as addTemplate, applyPreset, openSave } from './templates.js';
 
 const VIEWS = [['list', 'List'], ['scenes', 'Scenes'], ['storyboard', 'Storyboard'], ['timeline', 'Timeline']];
 const SHOW = [['all', 'All shots'], ['left', 'Not captured'], ['done', 'Captured'], ['essential', 'Essential'], ['issues', 'Needs attention']];
@@ -17,29 +21,39 @@ const removeWithUndo = (ids, done) => { edit(d => M.removeShots(d, ids)); done?.
 const cut = (p, s) => (s.media === 'video' ? duration(s.edit) : plural(s.images, 'image'));
 
 export function Shots({ p, route }) {
-  const [q, setQ] = useState(''), [show, setShow] = useState('all'), [picked, setPicked] = useState(null), view = p.mode === 'photo' && state.settings.plannerView === 'timeline' ? 'list' : state.settings.plannerView;
-  const filter = { q, show }, filtering = !!q.trim() || show !== 'all', visible = p.shots.filter(s => M.matches(p, s, filter)), st = M.stats(p.shots), pace = M.pacing(p);
+  const [q, setQ] = useState(''), [show, setShow] = useState('all'), [picked, setPicked] = useState(null), [adding, setAdding] = useState(false), [suggest, setSuggest] = useState(false), ordered = p.shots.length > 1, shooting = ordered && state.settings.plannerOrder === 'shoot', view = p.mode === 'photo' && state.settings.plannerView === 'timeline' ? 'list' : state.settings.plannerView;
+  const filter = { q, show }, filtering = !!q.trim() || show !== 'all', visible = S.inOrder(p, shooting ? 'shoot' : 'edit').filter(s => M.matches(p, s, filter)), st = M.stats(p.shots), pace = M.pacing(p);
   useEffect(() => { if (!route.q.print) return; const t = setTimeout(() => { window.print(); setQuery({ print: '' }); }, 600); return () => clearTimeout(t); }, [route.q.print]);
   const toggle = id => { const n = new Set(picked); n.has(id) ? n.delete(id) : n.add(id); setPicked(n); };
   const views = p.mode === 'photo' ? VIEWS.slice(0, 3) : VIEWS, colour = s => { const c = M.shotColour(p, s); return c ? `--tag:${c}` : undefined; };
   const common = { p, visible, filtering, colour };
-  const template = t => { const scene = edit(d => M.addTemplate(d, t)); toast(`Added ${t.shots.length} shots for “${t.name}”`, { label: 'Undo', run: undo }); reveal(scene.id); };
-  return html`<div class="shots-bar"><${Segments} class="views" label="View" value=${view} options=${views} onValue=${v => { setPicked(null); editSettings(s => { s.plannerView = v; }); }} />
+  const template = r => { const x = addTemplate(r); reveal(x.sceneIds[0]); }, newScene = () => setAdding(true);
+  return html`<div class="shots-bar">${ordered && html`<${Segments} class="orders" label="Order" value=${shooting ? 'shoot' : 'edit'} options=${['edit', 'shoot'].map(o => [o, S.orderName(p, o)])} onValue=${v => { setPicked(null); editSettings(s => { s.plannerOrder = v; }); }} />`}
+      ${shooting ? html`<div class="views row"><${GroupSelect} p=${p} /><${Button} onClick=${() => setSuggest(true)}>Suggest an order<//></div>` : html`<${Segments} class="views" label="View" value=${view} options=${views} onValue=${v => { setPicked(null); editSettings(s => { s.plannerView = v; }); }} />`}
       <div class="find"><label class="search"><${Icon} name="search" /><input type="search" aria-label="Search shots" placeholder="Search" value=${q} onInput=${e => setQ(e.currentTarget.value)} /></label><${Select} aria-label="Show" value=${show} options=${SHOW} onValue=${setShow} /></div>
-      <${Menu} label="Planner options" items=${[view === 'list' && p.shots.length > 0 && [picked ? 'Stop selecting' : 'Select several', () => setPicked(picked ? null : new Set())], p.shots.length > 0 && ['Choose a camera for many shots', () => setQuery({ camera: 1 })], ['Add a scene', () => newScene()], ['Ready-made scenes'], ...SCENE_TEMPLATES.map(t => [`Add ${t.name.toLowerCase()} scene`, () => template(t)]), ['Colour labels'], ...[['none', 'No colour labels'], ['camera', 'Colour by camera'], ['lens', 'Colour by lens'], ['manual', 'Colour by hand']].map(([v, l]) => [(p.colourBy === v ? '✓ ' : '') + l, () => edit(d => { d.colourBy = v; })])]} />
+      <${Menu} label="Planner options" items=${[(shooting || view === 'list') && p.shots.length > 0 && [picked ? 'Stop selecting' : 'Select several', () => setPicked(picked ? null : new Set())], p.shots.length > 0 && ['Choose a camera for many shots', () => setQuery({ camera: 1 })], ['Add a scene', newScene], ...(ordered ? orderActions(p) : []), ['Colour labels'], ...[['none', 'No colour labels'], ['camera', 'Colour by camera'], ['lens', 'Colour by lens'], ['manual', 'Colour by hand']].map(([v, l]) => [(p.colourBy === v ? '✓ ' : '') + l, () => edit(d => { d.colourBy = v; })])]} />
       <${LinkButton} kind="primary" icon="plus" href=${href('plan/shots', { add: p.scenes.at(-1).id })}>Add shot<//></div>
-    ${st.total > 0 && html`<p class="summary"><span>${st.done} of ${plural(st.total, 'shot')} captured</span>${st.video > 0 && html`<span>Edit ${clock(pace.edit)}${pace.target ? ` of ${clock(pace.target)}` : ''}${pace.status === 'over' ? html` <b class="warn-text">${duration(pace.delta)} over</b>` : pace.status === 'short' ? html` <b class="muted">${duration(pace.delta)} to fill</b>` : ''}</span>`}${filtering && html`<span><b>${plural(visible.length, 'match', 'matches')}</b> <button type="button" class="link" onClick=${() => { setQ(''); setShow('all'); }}>Clear</button></span>`}</p>`}
+    ${st.total > 0 && html`<p class="summary"><span>${st.done} of ${plural(st.total, 'shot')} captured</span>${shooting ? st.recordLeft > 0 && html`<span>${duration(st.recordLeft)} still to record</span>` : st.video > 0 && html`<span>Edit ${clock(pace.edit)}${pace.target ? ` of ${clock(pace.target)}` : ''}${pace.status === 'over' ? html` <b class="warn-text">${duration(pace.delta)} over</b>` : pace.status === 'short' ? html` <b class="muted">${duration(pace.delta)} to fill</b>` : ''}</span>`}${filtering && html`<span><b>${plural(visible.length, 'match', 'matches')}</b> <button type="button" class="link" onClick=${() => { setQ(''); setShow('all'); }}>Clear</button></span>`}</p>`}
     ${!st.total && !filtering && html`<${Starter} p=${p} template=${template} />`}
-    ${filtering && !visible.length ? html`<${Empty} title="No matching shots">Try fewer words, or show all shots.<//>` : view === 'list' ? html`<${List} ...${common} picked=${picked} toggle=${toggle} />` : view === 'scenes' ? html`<${Scenes} ...${common} />` : view === 'storyboard' ? html`<${Storyboard} ...${common} />` : html`<${Timeline} ...${common} />`}
-    ${!filtering && view !== 'timeline' && html`<div class="row after"><${Button} icon="plus" onClick=${newScene}>Add scene<//></div>`}
-    ${picked && html`<${Bulk} p=${p} picked=${picked} visible=${visible} setPicked=${setPicked} />`}
+    ${filtering && !visible.length ? html`<${Empty} title="No matching shots">Try fewer words, or show all shots.<//>` : shooting ? html`<${ShootingList} ...${common} picked=${picked} toggle=${toggle} Done=${Done} Star=${Star} />` : view === 'list' ? html`<${List} ...${common} picked=${picked} toggle=${toggle} />` : view === 'scenes' ? html`<${Scenes} ...${common} />` : view === 'storyboard' ? html`<${Storyboard} ...${common} />` : html`<${Timeline} ...${common} />`}
+    ${!filtering && !shooting && view !== 'timeline' && html`<div class="row after"><${Button} icon="plus" onClick=${newScene}>Add scene<//></div>`}
+    ${picked && html`<${Bulk} p=${p} picked=${picked} visible=${visible} setPicked=${setPicked} shooting=${shooting} />`}
+    ${adding && html`<${AddScene} p=${p} onClose=${() => setAdding(false)} />`}${suggest && html`<${SuggestOrder} p=${p} onClose=${() => setSuggest(false)} />`}
     ${route.q.camera && p.shots.length > 0 && html`<${CameraForMany} p=${p} />`}
     ${route.q.add && html`<${AddShot} p=${p} sceneId=${route.q.add} />`}`;
 }
-async function newScene() { const name = await prompt('Add scene', 'Scene name', 'Add scene'); if (!name) return; const scene = edit(d => M.addScene(d, name)); toast(`Added “${scene.name}”`, { label: 'Undo', run: undo }); reveal(scene.id); }
+const mySets = () => searchResources(state.resources, { category: 'mine' });
+function AddScene({ p, onClose }) {
+  const [text, set] = useState(''), name = text.trim(), mine = mySets().filter(r => r.kind === 'scene');
+  const add = () => { if (!name) return; const scene = edit(d => M.addScene(d, name)); onClose(); toast(`Added “${scene.name}”`, { label: 'Undo', run: undo }); reveal(scene.id); };
+  const use = r => { const x = addTemplate(!name ? r : r.builtin ? { ...r, name, template: { ...r.template, name } } : { ...r, name }); onClose(); reveal(x.sceneIds[0]); };
+  return html`<${Sheet} title="Add scene" size="small" onClose=${onClose} footer=${html`<${Button} onClick=${onClose}>Cancel<//><${Button} kind="primary" disabled=${!name} onClick=${add}>Add scene<//>`}>
+    <${Field} label="Scene name"><input type="text" value=${text} maxlength="160" autofocus onInput=${e => set(e.currentTarget.value)} onKeyDown=${e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} /><//>
+    ${mine.length > 0 && html`<section><h3>Your scenes</h3><${TemplateRows} list=${mine} onPick=${use} /></section>`}<section><h3>Ready-made scenes</h3><${TemplateRows} list=${BUILT_IN} onPick=${use} /></section><//>`;
+}
 
 function Starter({ p, template }) {
-  return html`<section class="starter"><h2>Start with a few shots</h2><p>Type one below, or start from a scene you can edit.</p><div class="row">${SCENE_TEMPLATES.map(t => html`<${Button} small onClick=${() => template(t)}>${t.name}<//>`)}</div></section>`;
+  return html`<section class="starter"><h2>Start with a few shots</h2><p>Type one below, or start from a scene you can edit.</p><div class="row">${[...mySets().filter(r => r.kind === 'scene').slice(0, 4), ...BUILT_IN].map(r => html`<${Button} small key=${r.id} onClick=${() => template(r)}>${r.name}<//>`)}</div></section>`;
 }
 
 /* ---------- shared pieces ---------- */
@@ -53,7 +67,7 @@ function SceneHead({ p, scene, shots, children }) {
   const move = by => { edit(d => M.moveScene(d, scene.id, by)); reveal(scene.id); };
   const rename = async () => { const name = await prompt('Rename scene', 'Scene name', 'Rename', scene.name); if (name) edit(d => { M.findScene(d, scene.id).name = name; }); };
   const remove = async () => { const n = M.sceneShots(p, scene.id).length; if (n && !await confirm(`Remove “${scene.name}”?`, `Its ${plural(n, 'shot')} will be removed too. You can undo this.`, 'Remove scene', true)) return; edit(d => M.removeScene(d, scene.id)); toast('Scene removed', { label: 'Undo', run: undo }); };
-  return html`<header class="scene-head"><h2><button type="button" onClick=${rename} title="Rename">${scene.name}</button></h2><span class="meta">${[st.total ? `${st.done}/${st.total}` : 'Empty', st.edit ? clock(st.edit) : '', scene.date && new Date(scene.date + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' }), scene.time, scene.location].filter(Boolean).join(' · ')}</span>${children}<${Menu} label=${'Actions for ' + scene.name} items=${[['Rename', rename], ['Move up', () => move(-1), { disabled: !i }], ['Move down', () => move(1), { disabled: i === p.scenes.length - 1 }], ['Duplicate', () => reveal(edit(d => M.duplicateScene(d, scene.id)).id)], ['Remove', remove, { danger: true, disabled: p.scenes.length < 2 }]]} /></header>`;
+  return html`<header class="scene-head"><h2><button type="button" onClick=${rename} title="Rename">${scene.name}</button></h2><span class="meta">${[st.total ? `${st.done}/${st.total}` : 'Empty', st.edit ? clock(st.edit) : '', scene.date && new Date(scene.date + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' }), scene.time, scene.location].filter(Boolean).join(' · ')}</span>${children}<${Menu} label=${'Actions for ' + scene.name} items=${[['Rename', rename], ['Move up', () => move(-1), { disabled: !i }], ['Move down', () => move(1), { disabled: i === p.scenes.length - 1 }], ['Duplicate', () => reveal(edit(d => M.duplicateScene(d, scene.id)).id)], ['Save as template', () => openSave({ kind: 'scene', p, sceneId: scene.id, name: scene.name }), { disabled: !M.sceneShots(p, scene.id).length }], ['Remove', remove, { danger: true, disabled: p.scenes.length < 2 }]]} /></header>`;
 }
 /** Type a line, press Enter, keep going. The shot type is worked out from the words. */
 function QuickAdd({ p, scene }) {
@@ -65,19 +79,20 @@ const groups = ({ p, visible, filtering }) => p.scenes.map(scene => ({ scene, sh
 
 /* ---------- List ---------- */
 function List(props) {
-  const { p, filtering, picked, toggle, colour } = props;
-  return html`<div class="list" data-axis="y">${groups(props).map(({ scene, shots }) => html`<section key=${scene.id} class="scene" data-scene=${scene.id}><${SceneHead} p=${p} scene=${scene} shots=${shots} /><ol class="shot-list">${shots.map(s => { const cam = M.findGear(p, s.cameraId), lens = M.findGear(p, s.lensId); return html`<li key=${s.id} data-shot=${s.id} class=${cx('shot-row', s.done && 'done', picked?.has(s.id) && 'picked')} style=${colour(s)}>
+  const { p, filtering, picked, toggle, colour } = props, at = S.positions(p, 'shoot');
+  return html`<div class="list" data-axis="y">${groups(props).map(({ scene, shots }) => html`<section key=${scene.id} class="scene" data-scene=${scene.id}><${SceneHead} p=${p} scene=${scene} shots=${shots} /><ol class="shot-list">${shots.map(s => { const other = place(p, at.get(s.id), 'shoot'), cam = M.findGear(p, s.cameraId), lens = M.findGear(p, s.lensId); return html`<li key=${s.id} data-shot=${s.id} class=${cx('shot-row', s.done && 'done', picked?.has(s.id) && 'picked')} style=${colour(s)}>
     ${picked ? html`<label class="pick"><input type="checkbox" checked=${picked.has(s.id)} aria-label=${'Select ' + s.title} onChange=${() => toggle(s.id)} /></label>` : html`<${Grip} s=${s} />`}
-    <a class="row-main" href=${open(s.id)} onClick=${e => { if (picked) { e.preventDefault(); toggle(s.id); } }}><span class="thumb"><${ShotImage} shot=${s} /></span><span class="grow"><b>${s.title}</b><small>${[shotType(s.type).name, cam?.name, lens?.name, M.settingsSummary(s)].filter((x, i) => x && !(i === 0 && x === s.title)).join(' · ')}</small></span><span class="len">${cut(p, s)}</span></a><${Star} s=${s} /><${Done} s=${s} /></li>`; })}</ol>${!filtering && !picked && html`<${QuickAdd} p=${p} scene=${scene} />`}</section>`)}</div>`;
+    <a class="row-main" href=${open(s.id)} onClick=${e => { if (picked) { e.preventDefault(); toggle(s.id); } }}><span class="thumb"><${ShotImage} shot=${s} /></span><span class="grow"><b>${s.title}</b><small><${Position} narrow text=${other} />${[shotType(s.type).name, cam?.name, lens?.name, M.settingsSummary(s)].filter((x, i) => x && !(i === 0 && x === s.title)).join(' · ')}</small></span><${Position} text=${other} /><span class="len">${cut(p, s)}</span></a><${Star} s=${s} /><${Done} s=${s} /></li>`; })}</ol>${!filtering && !picked && html`<${QuickAdd} p=${p} scene=${scene} />`}</section>`)}</div>`;
 }
-function Bulk({ p, picked, visible, setPicked }) {
+function Bulk({ p, picked, visible, setPicked, shooting }) {
   const ids = [...picked].filter(id => M.findShot(p, id)), n = ids.length, all = visible.length > 0 && visible.every(s => picked.has(s.id));
   const apply = (patch, text) => { edit(d => M.bulkUpdate(d, ids, patch)); toast(`${plural(n, 'shot')} ${text}`, { label: 'Undo', run: undo }); };
   const gear = (kind, key) => html`<${GearSelect} p=${p} kind=${kind} value="" placeholder=${kind === 'camera' ? 'Set camera' : 'Set lens'} disabled=${!n} onValue=${async v => { const item = await assignGear(p, kind, v); if (item === undefined) return; edit(d => { const id = item ? M.ensureGear(d, item) : ''; M.bulkUpdate(d, ids, { [key]: id }); }); toast(`${plural(n, 'shot')} updated`, { label: 'Undo', run: undo }); }} />`;
   return html`<div class="bulk" role="toolbar" aria-label="Change selected shots"><b>${n} selected</b><${Button} small onClick=${() => setPicked(new Set(all ? [] : visible.map(s => s.id)))}>${all ? 'Clear' : 'Select all'}<//>
-    <${Select} aria-label="Move to scene" value="" disabled=${!n} options=${[['', 'Move to scene'], ...p.scenes.map(s => [s.id, s.name])]} onValue=${v => v && apply({ sceneId: v }, 'moved')} />${gear('camera', 'cameraId')}${gear('lens', 'lensId')}
+    ${shooting && html`<${Button} small disabled=${!n} onClick=${() => { edit(d => S.shootFirst(d, ids)); toast(`${plural(n, 'shot')} moved to the start`, { label: 'Undo', run: undo }); }}>Shoot first<//><${Button} small disabled=${!n} onClick=${() => { edit(d => S.shootLast(d, ids)); toast(`${plural(n, 'shot')} moved to the end`, { label: 'Undo', run: undo }); }}>Shoot last<//>`}
+    <${Select} aria-label="Move to scene" value="" disabled=${!n} options=${[['', 'Move to scene'], ...p.scenes.map(s => [s.id, s.name])]} onValue=${v => v && apply({ sceneId: v }, 'moved')} />${gear('camera', 'cameraId')}${gear('lens', 'lensId')}<${PresetSelect} disabled=${!n} onPick=${r => applyPreset(p, ids, r)} />
     <${Button} small disabled=${!n} onClick=${() => apply({ essential: !ids.every(id => M.findShot(p, id).essential) }, 'updated')}>Essential<//><${Button} small disabled=${!n} onClick=${() => apply({ done: !ids.every(id => M.findShot(p, id).done) }, 'updated')}>Captured<//>
-    <${Button} small disabled=${!n} onClick=${() => { edit(d => ids.forEach(id => M.duplicateShot(d, id))); toast(`Duplicated ${plural(n, 'shot')}`, { label: 'Undo', run: undo }); }}>Duplicate<//><${Button} small kind="danger" disabled=${!n} onClick=${() => removeWithUndo(ids, () => setPicked(new Set()))}>Remove<//><${Button} small kind="primary" onClick=${() => setPicked(null)}>Done<//></div>`;
+    <${Button} small disabled=${!n} onClick=${() => { edit(d => ids.forEach(id => M.duplicateShot(d, id))); toast(`Duplicated ${plural(n, 'shot')}`, { label: 'Undo', run: undo }); }}>Duplicate<//><${Button} small disabled=${!n} onClick=${() => openSave({ kind: n === 1 ? 'shot' : 'set', p, shotIds: ids, name: n === 1 ? M.findShot(p, ids[0]).title : '' })}>Save as template<//><${Button} small kind="danger" disabled=${!n} onClick=${() => removeWithUndo(ids, () => setPicked(new Set()))}>Remove<//><${Button} small kind="primary" onClick=${() => setPicked(null)}>Done<//></div>`;
 }
 
 /* ---------- One camera, many shots ---------- */
@@ -124,11 +139,12 @@ function Timeline({ p, visible, filtering, colour }) {
 
 /* ---------- Add shot ---------- */
 export function AddShot({ p, sceneId }) {
-  const [text, set] = useState(''), [scene, setScene] = useState(M.findScene(p, sceneId) ? sceneId : p.scenes.at(-1).id), [added, setAdded] = useState(0), last = useRef(), close = () => { setQuery({ add: '' }); if (last.current) reveal(last.current); };
+  const [text, set] = useState(''), [scene, setScene] = useState(M.findScene(p, sceneId) ? sceneId : p.scenes.at(-1).id), [added, setAdded] = useState(0), last = useRef(), mine = mySets().filter(r => r.kind === 'shot' || r.kind === 'set'), [every, setEvery] = useState(false), close = () => { setQuery({ add: '' }); if (last.current) reveal(last.current); };
   const suggested = text.trim() ? inferType(text) : null;
   const add = type => { last.current = edit(d => M.addShot(d, { title: text.trim(), type, sceneId: scene, photo: type && shotType(type).photos[0][0] })).id; set(''); setAdded(added + 1); };
   return html`<${Sheet} title="Add shots" size="wide" onClose=${close} footer=${html`<span class="grow muted">${added ? `${plural(added, 'shot')} added` : ''}</span><${Button} kind=${added ? 'primary' : ''} onClick=${close}>${added ? 'Done' : 'Close'}<//>`}>
     <form class="inline" onSubmit=${e => { e.preventDefault(); if (text.trim()) add(); }}><input type="text" value=${text} autofocus maxlength="300" aria-label="Shot name" placeholder="What is the shot?" onInput=${e => set(e.currentTarget.value)} /><${Select} aria-label="Scene" value=${scene} options=${p.scenes.map(s => [s.id, s.name])} onValue=${setScene} /><${Button} kind="primary" type="submit" disabled=${!text.trim()}>Add<//></form>
     <p class="muted">${suggested ? html`Will be added as <b>${shotType(suggested).name}</b>. Pick a different type below if that’s wrong.` : 'Or pick a type to add it straight away.'}</p>
+    ${mine.length > 0 && html`<section><h3>Your shots and shot sets</h3><${TemplateRows} list=${every ? mine : mine.slice(0, 3)} onPick=${r => { const x = addTemplate(r, { into: scene }); last.current = x.shotIds[0]; setAdded(added + x.shotIds.length); }} />${mine.length > 3 && !every && html`<${Button} small onClick=${() => setEvery(true)}>Show all ${mine.length}<//>`}</section><h3>Shot types</h3>`}
     <div class="types">${SHOT_TYPES.map(t => html`<button type="button" key=${t.id} class=${cx(suggested === t.id && 'on')} onClick=${() => add(t.id)}><span class="pic"><${Photo} id=${t.photos[0][0]} alt="" /></span><b>${t.name}</b></button>`)}</div><//>`;
 }

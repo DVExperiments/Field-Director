@@ -1,3 +1,24 @@
+# Features
+
+## New in version 44
+
+| Feature | Where |
+|---|---|
+| Editing order and shooting order | Plan, Shots, at the top |
+| Headings by date, location, scene, subject, outfit, pose, lighting, camera, lens, photo or video, essential | Shooting order, Group by |
+| Suggested order with a preview | Shooting order, Suggest an order |
+| Subject, outfit, pose and a location for one shot | Shot editor, Who and where |
+| Shooting in either order | Shoot, the list button, once the orders differ |
+| Shot lists, spreadsheets and reports in either order or both | Plan, Review |
+| Printed shooting list | Plan, Review |
+| Project templates | Saved from a project's ••• menu, used in New project |
+| Scene templates | Saved from a scene's ••• menu, used in Add scene |
+| Shot templates and shot sets | Saved from the shot editor or a selection, used in Add shots |
+| Camera presets | Shot editor, a selection of shots, and Exposure tools |
+| Edit, duplicate, favourite, search, import, export | Library, Templates |
+
+The ready-made scenes moved from the Shots ••• menu to **Add scene**, beside your own.
+
 # Where every version 42 feature went
 
 **Kept** works as before, often improved. **Merged** means two or more overlapping features became one. **Changed** works differently. **Removed** is gone, with the reason.
@@ -13,7 +34,7 @@
 | Colour by camera, lens or hand | Plan, Shots, the ••• menu | Kept |
 | Shot editor | Opens over any view | Changed |
 | Duplicate, move, essential, reference picture | Shot editor and List | Kept |
-| Scene templates | New project, and the ••• menu | Kept |
+| Scene templates | New project, and Add scene | Kept |
 | Photo, video and hybrid projects | Plan, Brief, Format | Kept |
 | Client brief | Plan, Brief | Kept |
 | "Before you roll" list | Plan, Brief, Checklist, as items you can tick | Changed |

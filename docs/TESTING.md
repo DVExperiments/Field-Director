@@ -1,12 +1,14 @@
 # Testing report
 
-Version 43.2.0, tested in Chromium on Linux with a local web server. The final run used version 43.1.0 with the 43.2.0 update copied over it. Repeat it with the commands in the [README](../README.md).
+Version 44.0.0, tested in Chromium on Linux with a local web server. The final run used an unpacked copy of 43.2.0 with the version 44 update files copied over it. Repeat it with the commands in the [README](../README.md).
 
 ## Result
 
 | Suite | Passed | Failed | Skipped |
 |---|---|---|---|
-| Data rules (`npm test`) | 44 | 0 | 0 |
+| Data rules (`npm test`) | 64 | 0 | 0 |
+| Shooting order, new | 14 | 0 | 0 |
+| Templates and presets, new | 16 | 0 | 0 |
 | Planner | 13 | 0 | 0 |
 | Data, files and tabs | 12 | 0 | 0 |
 | Shoot, gear, library, settings | 10 | 0 | 0 |
@@ -16,9 +18,32 @@ Version 43.2.0, tested in Chromium on Linux with a local web server. The final r
 | Your scenarios | 4 | 0 | 0 |
 | Screen sizes | 5 | 0 | 0 |
 | Contrast, offline, updates, scale | 6 | 0 | 0 |
-| **Total** | **113** | **0** | **0** |
+| **Total** | **163** | **0** | **0** |
 
 Most browser tests also fail if the page reports an error or contacts an outside site.
+
+## What the version 44 tests cover
+
+**Shooting order.** Reordering each order by mouse, by touch on a phone and by keyboard while the other stays still. Shared edits and ticks. Adding, duplicating, removing and moving between scenes. Capturing, skipping, returning and adding a shot in Shoot. Both resets. Headings, whole groups and suggestions. Search and bulk moves. Copies, plan files, backups, spreadsheets, text and reports. Photo projects.
+
+**Templates and presets.** Making and using all five kinds, in new and existing projects. New ids and working links to equipment and pictures. Presets changing only their own settings. Editing, replacing, duplicating, deleting and undoing. Originals and projects staying untouched. Import, export, backup and restore. Damaged files. Pictures surviving after their project is deleted. Two tabs. Offline.
+
+**Upgrading.** 43.2.0 replaced by 44.0.0 at the same address with a project and picture in place, and plan and backup files written by 43.2.0.
+
+### Version 43 tests
+
+All 113 passed on 43.2.0 before work began. After it, all 69 browser tests and 44 data tests pass. Five were changed because the behaviour changed on purpose, and two were extended:
+
+| Test | Change |
+|---|---|
+| Search, filter, scenes and templates; Shoot scene filter; scenes appear where you can see them (phone and desktop) | Ready-made scenes are now under Add scene |
+| Import a version 42 plan and export it | Plan files are now version 5 |
+| Every screen fits (extended) | Now also visits the version 44 screens |
+| 500 shots stay responsive (extended) | Now also times the shooting order and a suggestion |
+
+### Going back
+
+Checked by hand with a script, not in the test suite: 43.2.0 put back over version 44 opened its untouched project, reported the changed one without deleting it, and refused a version 44 plan file with a clear message. Returning to version 44 showed both projects.
 
 ## The seven scenarios
 
@@ -36,7 +61,7 @@ These were scripted runs through the real interface. **No person other than the 
 
 ## Measured against version 42
 
-| | Version 42 | Version 43 |
+| | Version 42 | Version 43, and 44 unless noted |
 |---|---|---|
 | Requests to load the app | 41 | 6 |
 | First shot on a 390 × 844 phone | 1,545 px down | 306 to 336 px down |
@@ -49,7 +74,17 @@ These were scripted runs through the real interface. **No person other than the 
 
 Marking a shot in a very long list is slower than before, though still quick.
 
+With 500 shots, version 44 took 72 ms to open the shooting order and 28 ms to work out a suggestion.
+
 ## Problems found by testing and fixed
+
+In version 44:
+- On a phone the suggestion window and the shooting list were wider than the screen.
+- The place-in-the-other-order label squeezed shot names on a phone. It now leads the line below.
+- Saving a template that another tab had changed would have replaced that change. Both are now kept.
+- Filter buttons in Shoot's shot list could collapse. This was already possible in version 43.
+
+In version 43:
 
 - The app could stay on "Opening your projects" if storage answered too quickly.
 - Ticked recipe steps were archived on reload.

@@ -1,8 +1,28 @@
 # Moving from an earlier version
 
+## From version 43
+
+Projects are read as they are and changed only when you edit them. Every older project starts with a shooting order that follows its editing order, so Shoot behaves as before. Nothing is lost on the way: this was tested by installing over the real 43.2.0 with a project, pictures and gear, and with plan files and backups that 43.2.0 wrote.
+
+| | Version 43 | Version 44 | Reads |
+|---|---|---|---|
+| Project `schema` | 10 | 11 | All earlier |
+| Plan file | 4 | 5 | 1 to 5 |
+| Backup | 2 | 3 | 1 to 3, and older exports |
+| Template file | None | 1 | 1 |
+| Database | 1 | 1, unchanged | |
+
+New project fields: `shootOrder`. New shot fields: `subject`, `outfit`, `pose`, `location`. All are optional and empty in older projects.
+
+### Going back to version 43
+
+Put the version 43 files back at the same address. Projects that version 44 has not changed open normally. Projects it has changed show "could not be opened". Nothing is deleted, and they open again when you return to version 44. This was tested in both directions.
+
+Version 43 does not know about templates. They stay stored, but version 43 may clean up a picture that is used only by a template. Make a backup before going back. Version 43 cannot read version 44 plan files or backups, so for a true return, restore the backup you made before upgrading.
+
 ## On the same device and web address
 
-The first time version 43 opens, it reads the data saved by versions 9 to 42 and copies it to the new storage in a single step. Either everything readable is copied or nothing is. The old records are **not changed or removed**.
+From version 42 or earlier: the first time version 43 or 44 opens, it reads the data saved by versions 9 to 42 and copies it to the new storage in a single step. Either everything readable is copied or nothing is. The old records are **not changed or removed**.
 
 Copied: projects with their scenes, shots, pictures, settings, gear, notes, takes and interviews; My gear, kits, wishlist and imported catalogue rows; practice sessions; editing notes; portfolio; style files.
 
@@ -34,5 +54,5 @@ Put the version 42 files back at the same address. Your old projects are as you 
 
 ## For developers
 
-- Projects have `schema: 10`. Plan files are `field-director-plan` version 4 and backups `field-director-device-backup` version 2. Newer numbers are refused with a message.
-- To change the shape: raise `SCHEMA`, handle the older shape in `normaliseProject()`, and keep the test fixtures in `tests/fixtures` passing. Those files were written by the real version 42 app.
+- Projects have `schema: 11`. Plan files are `field-director-plan` version 5, backups `field-director-device-backup` version 3 and template files `field-director-templates` version 1. Newer numbers are refused with a message.
+- To change the shape: raise `SCHEMA`, handle the older shape in `normaliseProject()`, and keep the test fixtures in `tests/fixtures` passing. Those files were written by the real version 42 and 43.2.0 apps.

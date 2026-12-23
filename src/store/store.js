@@ -3,6 +3,7 @@
  *
  *   edit(fn)          change the open project (undoable, saved automatically)
  *   editGear(fn) …    change a library record
+ *   saveResource(r)   add or change a template or preset
  *   subscribe(fn)     be told when anything changed
  *
  * The UI never writes to storage and never mutates state directly.
@@ -12,13 +13,14 @@ import { clone, uid, nowISO } from '../model/util.js';
 import { normaliseProject, blankProject, pictureIds } from '../model/schema.js';
 import { normaliseGearStore, emptyGear } from '../model/gear.js';
 import { normaliseLab, emptyLab, normalisePortfolio, emptyPortfolio, normaliseStyles } from '../model/library.js';
+import { normaliseResource, resourcePictures, insert, startFrom, planImport } from '../model/resources.js';
 import { readLegacyRecords, asCopy, LEGACY_KEYS } from '../model/transfer.js';
 import { DEFAULT_PREFS } from '../model/library.js';
 
-export const DEFAULT_SETTINGS = { activeId: null, theme: 'auto', plannerView: 'list', open: { camera: false, lighting: false, gear: false, more: false }, practice: DEFAULT_PREFS, lastBackup: null, defaultMode: 'video' };
+export const DEFAULT_SETTINGS = { activeId: null, theme: 'auto', plannerView: 'list', plannerOrder: 'edit', shootOrder: 'shoot', shootGroup: 'location', open: { camera: false, details: false, lighting: false, gear: false, more: false }, practice: DEFAULT_PREFS, lastBackup: null, defaultMode: 'video' };
 const JOURNAL = 'field-director-unsaved', TRASH_DAYS = 30, UNDO_LIMIT = 60;
 
-export const state = { ready: false, projects: [], settings: { ...DEFAULT_SETTINGS }, gear: emptyGear(), lab: emptyLab(), portfolio: emptyPortfolio(), styles: [], images: {}, save: 'saved', saveError: '', persistent: true, notice: null, undo: [], redo: [], toast: null };
+export const state = { ready: false, projects: [], settings: { ...DEFAULT_SETTINGS }, gear: emptyGear(), lab: emptyLab(), portfolio: emptyPortfolio(), styles: [], resources: [], images: {}, save: 'saved', saveError: '', persistent: true, notice: null, undo: [], redo: [], toast: null };
 
 /* ---------- subscription ---------- */
 const listeners = new Set();
@@ -30,7 +32,8 @@ export const liveProjects = () => state.projects.filter(p => !p.deletedAt);
 export const active = () => state.projects.find(p => p.id === state.settings.activeId && !p.deletedAt) || null;
 
 /* ---------- saving ---------- */
-const dirty = new Map(), bases = new Map(), dirtyKV = new Set();   // project id → timer; id → rev in storage
+const dirty = new Map(), bases = new Map(), dirtyKV = new Set(), dirtyResources = new Set();   // project id → timer; project or template id → rev in storage
+const waiting = () => dirty.size || dirtyKV.size || dirtyResources.size;
 let timer = null, flushing = null;
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('field-director') : null;
 
@@ -44,8 +47,8 @@ export function flush() {
   return flushing;
 }
 async function write() {
-  if (!dirty.size && !dirtyKV.size) return;
-  const ids = [...dirty.keys()], keys = [...dirtyKV]; dirty.clear(); dirtyKV.clear();
+  if (!waiting()) return;
+  const ids = [...dirty.keys()], keys = [...dirtyKV], saved = [...dirtyResources]; dirty.clear(); dirtyKV.clear(); dirtyResources.clear();
   if (!state.persistent) { state.save = 'error'; return changed(); }
   try {
     for (const id of ids) {
@@ -56,10 +59,15 @@ async function write() {
       else { bases.set(id, next.rev); channel?.postMessage({ type: 'project', id }); }
     }
     for (const k of keys) { await db.putKV(k, state[k]); channel?.postMessage({ type: 'kv', key: k }); }
+    for (const id of saved) {
+      const r = state.resources.find(x => x.id === id); if (!r) { await db.putMany({ removeKV: [db.RESOURCE + id] }); bases.delete(id); channel?.postMessage({ type: 'resource', id }); continue; }
+      const base = bases.get(id) ?? 0, theirs = await db.putResource({ ...r, rev: base + 1 }, base);
+      if (theirs) await keepBothResources(r, theirs); else { bases.set(id, base + 1); channel?.postMessage({ type: 'resource', id }); }
+    }
     try { localStorage.removeItem(JOURNAL); } catch { /* storage may be disabled */ }
-    if (!dirty.size && !dirtyKV.size) { state.save = 'saved'; state.saveError = ''; }
+    if (!waiting()) { state.save = 'saved'; state.saveError = ''; }
   } catch (e) {
-    ids.forEach(id => dirty.set(id, true)); keys.forEach(k => dirtyKV.add(k));
+    ids.forEach(id => dirty.set(id, true)); keys.forEach(k => dirtyKV.add(k)); saved.forEach(id => dirtyResources.add(id));
     state.save = 'error'; state.saveError = e?.name === 'QuotaExceededError' ? 'This device is out of storage space.' : 'The browser refused to save.';
   }
   changed();
@@ -74,12 +82,19 @@ async function keepBoth(mine, theirs) {
   state.undo = []; state.redo = [];
   toast('This project was changed in another tab. Both versions were kept.');
 }
+async function keepBothResources(mine, theirs) {
+  const copy = { ...clone(mine), id: uid(), rev: 1, name: mine.name + ' (edited in another tab)' };
+  await db.putResource(copy, 0); bases.set(copy.id, 1); bases.set(theirs.id, theirs.rev);
+  setResources([...state.resources.filter(r => r.id !== theirs.id), normaliseResource(theirs), copy]);
+  toast(`“${mine.name}” was also changed in another tab. Both versions were kept.`);
+}
+const setResources = list => { state.resources = list.filter(Boolean); };
 const replaceProject = p => { const i = state.projects.findIndex(x => x.id === p.id); if (i < 0) state.projects.push(p); else state.projects[i] = p; };
 
 /** Last-chance synchronous copy if the page closes before storage has finished. */
 function journal() {
   if (!dirty.size && state.save !== 'saving') return;
-  const p = active(); if (!p) return;
+  const p = active(); if (!p) return void flush();
   try { localStorage.setItem(JOURNAL, JSON.stringify({ at: Date.now(), base: bases.get(p.id) ?? p.rev, project: p })); } catch { /* too large: the async write is still in flight */ }
   flush();
 }
@@ -93,6 +108,8 @@ channel && (channel.onmessage = async ({ data }) => {
     replaceProject(normaliseProject(p)); bases.set(p.id, p.rev);
     if (p.id === state.settings.activeId) { state.undo = []; state.redo = []; await loadImages(p); }
     changed();
+  } else if (data.type === 'resource' && !dirtyResources.has(data.id)) {
+    const r = normaliseResource(await db.getKV(db.RESOURCE + data.id)); setResources([...state.resources.filter(x => x.id !== data.id), r]); if (r) bases.set(r.id, r.rev); else bases.delete(data.id); changed();
   } else if (data.type === 'kv' && !dirtyKV.has(data.key) && data.key !== 'settings') { const { kv } = await db.readAll(); adoptKV({ [data.key]: kv[data.key] }); changed(); }
 });
 
@@ -153,6 +170,32 @@ export function deleteProject(id) { updateProject(id, p => { p.deletedAt = nowIS
 export function restoreProject(id) { updateProject(id, p => { delete p.deletedAt; }); }
 export async function purgeProject(id) { dirty.delete(id); await db.putMany({ removeProjects: [id] }); state.projects = state.projects.filter(p => p.id !== id); channel?.postMessage({ type: 'reload' }); changed(); }
 
+/* ---------- templates and presets ---------- */
+/** Add or replace one. Saved by itself, so nothing else is rewritten. */
+export function saveResource(r) { const clean = normaliseResource({ ...r, updated: nowISO() }); if (!clean) throw new Error('This template has nothing in it to save.'); setResources([...state.resources.filter(x => x.id !== clean.id), clean]); dirtyResources.add(clean.id); schedule(); return clean; }
+export function removeResource(id) {
+  const old = state.resources.find(r => r.id === id); if (!old) return;
+  setResources(state.resources.filter(r => r.id !== id)); dirtyResources.add(id); schedule();
+  toast(`Deleted “${old.name}”`, { label: 'Undo', run: () => { setResources([...state.resources.filter(r => r.id !== id), old]); dirtyResources.add(id); schedule(); } });
+}
+const markUsed = r => { if (r.builtin) return; const now = state.resources.find(x => x.id === r.id); if (!now) return; setResources(state.resources.map(x => (x === now ? { ...now, used: nowISO() } : x))); dirtyResources.add(r.id); schedule(); };
+const context = () => ({ inventory: state.gear.items, kits: state.gear.kits });
+/** Add a template to the open project, as one undo step. Returns what was added. */
+export function useResource(r, options = {}) { const report = edit(p => insert(p, r, { ...context(), ...options })); markUsed(r); const p = active(); if (p) loadImages(p); return report; }
+/** Presets change a shot through the ordinary edit(); this only notes that one was used. */
+export const usedResource = markUsed;
+export function projectFrom(r, name, mode, setup) { let report; const p = createProject(name, mode, d => { setup?.(d); report = r.kind === 'project' ? startFrom(d, r, context()) : insert(d, r, context()); }); markUsed(r); return { project: p, report }; }
+/** Bring templates in from a file or backup. Exact repeats are skipped and yours are never replaced. */
+export async function importResources({ items, images }) {
+  const { add, same } = planImport(items, state.resources), used = new Set(add.flatMap(resourcePictures)), pictures = Object.fromEntries(Object.entries(images).filter(([id]) => used.has(id)));
+  if (state.persistent) await db.putMany({ images: pictures, kv: Object.fromEntries(add.map(r => [db.RESOURCE + r.id, { ...r, rev: 1 }])) });
+  for (const r of add) { bases.set(r.id, 1); channel?.postMessage({ type: 'resource', id: r.id }); }
+  Object.assign(state.images, pictures); setResources([...state.resources, ...add]); changed();
+  return { added: add.length, same: same.length };
+}
+export async function loadPictures(ids) { const need = ids.filter(id => !state.images[id]); if (!need.length || !state.persistent) return; Object.assign(state.images, await db.getImages(need)); changed(); }
+export const resourceImages = items => { const ids = items.flatMap(resourcePictures); return state.persistent ? db.getImages(ids) : Promise.resolve(state.images); };
+
 /** Store projects that already have their own ids. All or nothing. */
 export async function addProjects(entries) {
   const projects = entries.map(e => ({ ...e.project, rev: 1 })), images = Object.assign({}, ...entries.map(e => e.images));
@@ -179,6 +222,7 @@ export async function restore(file, sections) {
   }
   for (const k of ['gear', 'lab', 'portfolio', 'styles']) if (sections[k] && file[k]) kv[k] = file[k];
   if (Object.keys(kv).length) { await db.putMany({ kv }); adoptKV(kv); }
+  if (sections.resources && file.resources) notes.templates = await importResources(file.resources);
   changed();
   return notes;
 }
@@ -199,7 +243,7 @@ export async function addImage(file, max = 1280) {
   state.images[id] = data; return id;
 }
 const decode = file => new Promise((ok, no) => { const url = URL.createObjectURL(file), img = new Image(); img.onload = () => { ok(img); setTimeout(() => URL.revokeObjectURL(url), 5000); }; img.onerror = () => { URL.revokeObjectURL(url); no(new Error('This image could not be opened. Try a JPEG or PNG.')); }; img.src = url; });
-export const everything = async () => { await flush(); return { projects: state.projects, images: state.persistent ? await db.allImages() : state.images, gear: state.gear, lab: state.lab, portfolio: state.portfolio, styles: state.styles, settings: state.settings }; };
+export const everything = async () => { await flush(); return { projects: state.projects, images: state.persistent ? await db.allImages() : state.images, gear: state.gear, lab: state.lab, portfolio: state.portfolio, styles: state.styles, settings: state.settings, resources: state.resources }; };
 
 /* ---------- messages ---------- */
 let toastTimer = null;
@@ -244,13 +288,17 @@ export async function start() {
     state.projects = stored.projects.map(p => { try { return normaliseProject(p); } catch { damaged.push(p); return null; } }).filter(Boolean);
     state.projects.forEach(p => bases.set(p.id, p.rev));
     adoptKV(stored.kv);
+    const saved = Object.entries(stored.kv).filter(([k]) => k.startsWith(db.RESOURCE)).map(([, v]) => v); let unreadable = 0;
+    setResources(saved.map(v => { const r = normaliseResource(v); if (r) bases.set(r.id, r.rev); else unreadable++; return r; }));
+    if (unreadable) toast(`${unreadable === 1 ? '1 template' : unreadable + ' templates'} could not be read. Nothing was deleted.`);
     if (migrated?.projects || migrated?.skipped.length) state.notice = { kind: 'migrated', ...migrated };
     else if (damaged.length) state.notice = { kind: 'damaged', items: damaged };
     else if (stored.kv.migration) { const f = fingerprint(legacyRecords().records); if (f && f !== stored.kv.migration.fingerprint) state.notice = { kind: 'legacy-changed' }; }
     recoverJournal();
     const cutoff = new Date(Date.now() - TRASH_DAYS * 864e5).toISOString(), expired = state.projects.filter(p => p.deletedAt && p.deletedAt < cutoff).map(p => p.id);
     if (expired.length) { await db.putMany({ removeProjects: expired }); state.projects = state.projects.filter(p => !expired.includes(p.id)); }
-    if (!damaged.length) db.sweepImages(state.projects.flatMap(imageIds)).catch(() => {});
+    // Pictures belong to templates as well as projects. If anything could not be read, delete nothing.
+    if (!damaged.length && !unreadable) db.sweepImages([...state.projects.flatMap(imageIds), ...state.resources.flatMap(resourcePictures)]).catch(() => {});
     const p = active(); if (p) await loadImages(p);
     navigator.storage?.persist?.().catch(() => {});
   } catch (e) {

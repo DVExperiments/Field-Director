@@ -12,6 +12,7 @@ import { Shoot } from './views/shoot.js';
 import { Gear } from './views/gear.js';
 import { Library } from './views/library.js';
 import { Settings } from './views/settings.js';
+import { SaveHost } from './views/templates.js';
 
 const NAV = [['projects', 'Projects', 'projects'], ['plan', 'Plan', 'plan/shots'], ['shoot', 'Shoot', 'shoot'], ['gear', 'Gear', 'gear/project'], ['library', 'Library', 'library/shots']];
 const TITLES = { projects: 'Projects', plan: 'Plan', shoot: 'Shoot', gear: 'Gear', library: 'Library', settings: 'Settings' };
@@ -49,7 +50,7 @@ function App() {
       ${state.save === 'error' && html`<div class="banner error" role="alert"><span><b>Your latest changes are not saved.</b> ${state.saveError} Keep this page open and export a backup now.</span><${LinkButton} small href=${href('settings')}>Back up<//></div>`}
       ${worker.update && html`<div class="banner"><span>A new version of Field Director is ready.</span><${Button} small onClick=${async () => { await flush(); applyUpdate(); }}>Reload<//></div>`}
       ${page}
-    </div>${section === 'projects' && route.q.new && html`<${NewProject} />`}${covering && html`<${ChangeCover} key=${covering.id} p=${covering} />`}<${Toast} /><${AskHost} />`;
+    </div>${section === 'projects' && route.q.new && html`<${NewProject} key=${route.q.from || ''} from=${route.q.from} />`}${covering && html`<${ChangeCover} key=${covering.id} p=${covering} />`}<${Toast} /><${SaveHost} /><${AskHost} />`;
 }
 
 addEventListener('keydown', e => {

@@ -1,5 +1,36 @@
 # Changelog
 
+## 44.0.0
+
+### Shooting order
+- Shots has two orders: **Editing order** and **Shooting order**. Both show the same shots, so names, settings and ticks are always shared. Shooting follows the edit until you first change it, then each is independent.
+- Drag, use the arrow keys, move a whole heading, or select shots and choose Shoot first or Shoot last.
+- Headings by location, date, scene, subject, outfit, pose, lighting, camera, lens, photo or video, or essential. Only headings your plan can fill are offered.
+- **Suggest an order** shows the proposed order and how many changes it saves. Nothing moves until you accept.
+- Reset either order to match the other. Changing the edit asks first.
+- Shoot follows the shooting order, and can switch. A shot added on the day goes straight after the current one in the shoot, and at the end of its scene in the edit.
+- Shot lists, spreadsheets, reports and a printed shooting list can use either order. Files say which.
+- Optional shot details: subject, outfit, pose and location.
+- Photo projects say "Plan order" instead of "Editing order".
+
+### Templates and presets
+- Save a project, scene, set of shots or single shot as a template, and camera settings as a preset, from where you are working.
+- You choose what a project template carries. Client details, places, people and dates are off to begin with.
+- Use them in New project, Add scene, Add shots, the shot editor, a selection of shots and Exposure tools.
+- **Library, Templates** to search, edit, duplicate, favourite, import and export. Built-in scenes can be copied but not changed.
+- Equipment you own is matched. Anything else is listed to source. Kits can come along with a template.
+- Full backups include templates and presets.
+
+### Changed
+- Add scene opens a window with your scenes and the ready-made ones. The ready-made scenes left the ••• menu.
+- The next shot on Projects, and an automatic cover, follow the shooting order.
+
+### Fixed
+- The filter buttons in Shoot's shot list could collapse when the list was long.
+
+### Files
+- Projects use schema 11, plan files version 5 and backups version 3. Older files open. Version 43 cannot open the new ones. See MIGRATION.
+
 ## 43.2.0
 
 - **Change cover** is on the project's picture, in the ••• menu of every project, and in Plan, Brief. Covers are chosen from pictures, not a list of names.

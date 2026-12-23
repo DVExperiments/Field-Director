@@ -1,8 +1,14 @@
-# Field Director 43
+# Field Director 44
 
-Version 43.2.0. If you already use an earlier version 43, replace the files in the same way and press **Reload** when the app says a new version is ready.
+Version 44.0.0. New in this version: a shooting order beside the editing order, and templates and presets. Start with the [USER-GUIDE](docs/USER-GUIDE.md).
 
 Plan, shoot and review photo and video productions. It runs in the browser, keeps everything on the device, and needs no account.
+
+## Upgrade from version 43
+
+1. Open **Settings** and press **Back up everything**. Keep the file. Version 43 cannot open projects once version 44 has changed them, so this is your way back.
+2. Upload the new files over the old ones **at the same web address**. Nothing needs deleting.
+3. Open the site and press **Reload** when it says a new version is ready.
 
 ## Upgrade from version 42
 
@@ -37,12 +43,13 @@ npx playwright install chromium       # once
 npm run test:browser                  # the app in a real browser
 ```
 
-Set `CHROMIUM_PATH` to use a Chromium you already have. Set `ORIGINAL` to an unpacked copy of version 42 to include the upgrade test, which is skipped otherwise.
+Set `CHROMIUM_PATH` to use a Chromium you already have. Two upgrade tests need an older copy and are skipped without it: set `ORIGINAL` to an unpacked version 42 and `PREVIOUS` to an unpacked version 43.2.0.
 
 ## Documents
 
 | File | What it covers |
 |---|---|
+| [USER-GUIDE](docs/USER-GUIDE.md) | How to use the shooting order, templates and presets |
 | [AUDIT](docs/AUDIT.md) | What was found in version 42, with evidence |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | How it is built now, and why |
 | [CHANGELOG](docs/CHANGELOG.md) | Everything that changed |

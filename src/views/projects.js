@@ -5,11 +5,12 @@ import { Icon } from '../ui/icons.js';
 import { reveal } from '../ui/reveal.js';
 import { Cover, CoverField, coverOf } from './cover.js';
 import { setCover } from '../model/schema.js';
-import { state, liveProjects, openProject, createProject, updateProject, duplicateProject, deleteProject, restoreProject, purgeProject, addProjects, toast, changed, loadImages, migrateLegacy } from '../store/store.js';
+import { state, liveProjects, openProject, createProject, updateProject, duplicateProject, deleteProject, restoreProject, purgeProject, addProjects, projectFrom, toast, changed, loadImages, migrateLegacy } from '../store/store.js';
 import { getImages } from '../store/db.js';
 import { imageIds } from '../store/store.js';
-import { stats, nextSteps, pacing, addTemplate, queue } from '../model/project.js';
-import { SCENE_TEMPLATES } from '../data/shots.js';
+import { stats, nextSteps, pacing } from '../model/project.js';
+import { BUILT_IN, searchResources, describe } from '../model/resources.js';
+import { bringIn, openSave, added, EquipmentLine } from './templates.js';
 import { asCopy, planFile, fileSlug, readFile, MAX_FILE } from '../model/transfer.js';
 import { plural, clock } from '../model/util.js';
 
@@ -18,7 +19,7 @@ const STATUS = { draft: 'Planning', active: 'Shooting', completed: 'Finished' };
 export async function importFile(file) {
   if (file.size > MAX_FILE) throw new Error('This file is larger than 64 MB.');
   let raw; try { raw = JSON.parse(await file.text()); } catch { throw new Error('This file is not a readable project. It may be incomplete or damaged. Nothing was changed.'); }
-  const read = readFile(raw);
+  const read = readFile(raw); if (read.kind === 'resources') return bringIn(read.data);
   if (read.kind !== 'projects') { go('settings'); throw new Error('This is a backup or library file, not a project. Restore it under Settings.'); }
   const entries = read.entries.map(asCopy), names = liveProjects().map(p => p.name);
   for (const e of entries) if (names.includes(e.project.name)) e.project.name += ' (imported)';
@@ -31,20 +32,22 @@ export const canShareFiles = (() => { try { return !!navigator.canShare?.({ file
 export async function shareProject(p, { pictures = true } = {}) { const images = await getImages(imageIds(p)).catch(() => state.images), file = new File([JSON.stringify(planFile(p, images, { progress: false, pictures }))], fileSlug(p.name) + '-plan.json', { type: 'application/json' }); try { await navigator.share({ files: [file], title: p.name }); } catch (e) { if (e.name !== 'AbortError') exportProject(p, { progress: false, pictures }); } }
 export async function exportProject(p, options) { const images = await getImages(imageIds(p)).catch(() => state.images); download(`${fileSlug(p.name)}${options.progress ? '-with-progress' : '-plan'}.json`, JSON.stringify(planFile(p, images, options))); }
 
-export function NewProject() {
-  const [name, setName] = useState(''), [mode, setMode] = useState(state.settings.defaultMode), [start, setStart] = useState(''), [cover, pickCover] = useState(['auto']);
+export function NewProject({ from = '' }) {
+  const mine = kind => searchResources(state.resources, { kind }), all = [...mine('project'), ...mine('scene'), ...BUILT_IN], find = id => all.find(r => r.id === id), option = r => [r.id, `${r.name} (${plural(r.builtin ? r.template.shots.length : r.content.shots.length, 'shot')})`];
+  const [name, setName] = useState(''), [mode, setMode] = useState(find(from)?.content?.mode || state.settings.defaultMode), [start, setStart] = useState(find(from) ? from : ''), template = find(start), [cover, pickCover] = useState(['auto']);
   const close = () => go('projects', {}, { replace: true });
-  const create = () => { createProject(name.trim() || 'Untitled production', mode, p => { setCover(p, ...cover); if (start !== '') addTemplate(p, SCENE_TEMPLATES[start]); }); go('plan/shots', {}, { replace: true }); };
+  const create = () => { const title = name.trim() || 'Untitled production', dress = p => { setCover(p, ...cover); }; if (template) { const { report } = projectFrom(template, title, mode, dress); if (!template.builtin) toast(added(template, report)); } else createProject(title, mode, dress); go('plan/shots', {}, { replace: true }); };
   return html`<${Sheet} title="New project" size="small" onClose=${close} footer=${html`<${Button} onClick=${close}>Cancel<//><${Button} kind="primary" onClick=${create}>Create project<//>`}>
     <${Field} label="Name"><input type="text" value=${name} maxlength="160" placeholder="Untitled production" autofocus onInput=${e => setName(e.currentTarget.value)} onKeyDown=${e => { if (e.key === 'Enter') { e.preventDefault(); create(); } }} /><//>
     <div class="field"><label>What are you making?</label><${Segments} label="Production type" value=${mode} onValue=${setMode} options=${[['video', 'Video'], ['photo', 'Photo'], ['hybrid', 'Both']]} /></div>
-    <${Field} label="Start with" hint="You can add, change or remove everything later."><${Select} value=${start} onValue=${setStart} options=${[['', 'An empty scene'], ...SCENE_TEMPLATES.map((t, i) => [i, `${t.name} (${t.shots.length} shots)`])]} /><//>
+    <${Field} label="Start with" hint="You can add, change or remove everything later."><${Select} value=${start} onValue=${v => { setStart(v); const m = find(v)?.kind === 'project' && find(v).content.mode; if (m) setMode(m); }} options=${[['', 'An empty scene'], { group: 'Your project templates', options: mine('project').map(option) }, { group: 'Your scenes', options: mine('scene').map(option) }, { group: 'Ready-made scenes', options: BUILT_IN.map(option) }]} /><//>
+    ${template && !template.builtin && html`<div class="starting"><small>${describe(template)}</small><${EquipmentLine} r=${template} /></div>`}
     <${CoverField} p=${{ mode, shots: [], cover: cover[0], coverImageId: cover[1] }} onPick=${(...c) => pickCover(c)} />
   <//>`;
 }
 
 function Current({ p }) {
-  const s = stats(p.shots), steps = nextSteps(p, state.gear.items), pace = pacing(p), next = queue(p, { show: 'left' })[0];
+  const s = stats(p.shots), steps = nextSteps(p, state.gear.items), pace = pacing(p), next = s.done < s.total;
   return html`<section class="current"><div class="current-cover"><${Cover} p=${p} /><${Button} small icon="image" onClick=${() => setQuery({ cover: p.id })}>Change cover<//></div><div class="current-body">
     <p class="meta">${STATUS[p.status]} · ${MODE_NAME[p.mode]}</p><h2><a href=${href('plan/shots')}>${p.name}</a></h2>
     ${s.total > 0 && html`<${Progress} value=${s.done} max=${s.total} label="Shots captured" /><p>${s.done} of ${plural(s.total, 'shot')} captured${s.essentialLeft ? `, ${s.essentialLeft} essential left` : ''}${s.video ? `. Planned edit ${clock(pace.edit)}${pace.target ? ` of ${clock(pace.target)}` : ''}` : ''}</p>`}
@@ -60,6 +63,7 @@ export function Projects() {
   const open = async p => { await openProject(p.id); go('plan/shots'); };
   const menu = p => html`<${Menu} label=${'Actions for ' + p.name} items=${[
     ['Change cover', () => setQuery({ cover: p.id })], ['Duplicate as a new plan', async () => { const c = await duplicateProject(p.id); await openProject(c.id); toast(`Created “${c.name}”`); reveal('current'); }],
+    ['Save as template', () => openSave({ kind: 'project', p, name: p.name })],
     ['Export plan', () => exportProject(p, { progress: false })], ['Export with progress and notes', () => exportProject(p, { progress: true })],
     [p.status === 'completed' ? 'Reopen' : 'Mark as finished', () => { const was = p.status; updateProject(p.id, x => { x.status = was === 'completed' ? 'active' : 'completed'; }); toast(was === 'completed' ? `Reopened “${p.name}”` : `Finished “${p.name}”`, { label: 'Undo', run: () => updateProject(p.id, x => { x.status = was; }) }); }],
     ['Delete', () => { deleteProject(p.id); toast(`Deleted “${p.name}”. Kept for 30 days.`, { label: 'Undo', run: () => restoreProject(p.id) }); }, { danger: true }]]} />`;

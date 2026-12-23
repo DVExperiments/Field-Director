@@ -9,7 +9,8 @@ import { uid, isRecord, str, num, oneOf, safeId, colour, httpsUrl, isImageData, 
 import { MOVES, RATES, TIMELINES, ORIENTATIONS, COVERS, shotType, isShotType } from '../data/shots.js';
 import { LEGACY_BRIEF_SHOTS, LEGACY_ESSENTIAL, LEGACY_QUESTIONS } from '../data/legacy-brief.js';
 
-export const SCHEMA = 10;
+/* 10: version 43. 11: version 44 added shootOrder, and subject, outfit, pose and location on shots. */
+export const SCHEMA = 11;
 export const MODES = ['video', 'photo', 'hybrid'];
 export const STATUSES = ['draft', 'active', 'completed'];
 export const GEAR_KINDS = ['camera', 'lens', 'audio', 'lighting', 'support', 'other'];
@@ -51,7 +52,7 @@ export function blankProject(name, mode = 'video') {
     name: str(name).trim().slice(0, 160) || 'Untitled production', mode: oneOf(mode, MODES, 'video'), defaultMedia: mode === 'photo' ? 'photo' : 'video', cover: 'auto', colourBy: 'none',
     brief: { objectives: '', audience: '', deliverables: '', requirements: '', format: mode === 'photo' ? 'Digital photographs' : '16:9', location: '', targetSeconds: null, timeline: 30 },
     scenes: [{ id: uid(), name: 'Scene 1', location: '', date: '', time: '', notes: '' }],
-    shots: [], gear: [], defaultCameraId: '',
+    shots: [], shootOrder: null, gear: [], defaultCameraId: '',
     kit: { extra: [], packed: {} },
     interviews: { questions: DEFAULT_QUESTIONS.slice(), people: [] },
     tasks: [], log: { notes: '', takes: [] }, legacy: {},
@@ -72,6 +73,7 @@ export function normaliseShot(raw, project) {
     record: Math.round(num(raw.record, t.record, 0, 36000)), edit: num(raw.edit, 3, 0, 36000), fps: Math.round(num(raw.fps, project.brief.timeline, 1, 1000)),
     images: Math.round(num(raw.images, 1, 1, 10000)), orientation: oneOf(raw.orientation, ORIENTATIONS, 'Flexible'),
     focal: str(raw.focal, '', 40), lighting: str(raw.lighting, '', 2000),
+    subject: str(raw.subject, '', 160), outfit: str(raw.outfit, '', 160), pose: str(raw.pose, '', 160), location: str(raw.location, '', 300),
     settings: { video: normaliseSettings(raw.settings?.video), photo: normaliseSettings(raw.settings?.photo) },
     cameraId: isKind(raw.cameraId, 'camera') ? raw.cameraId : '', lensId: isKind(raw.lensId, 'lens') ? raw.lensId : '',
     gearIds: [...new Set(Array.isArray(raw.gearIds) ? raw.gearIds.filter(id => gearIds.has(id)) : [])],
@@ -113,6 +115,7 @@ export function normaliseProject(raw) {
   p.defaultCameraId = p.gear.some(g => g.id === raw.defaultCameraId && g.kind === 'camera') ? raw.defaultCameraId : '';
   const shotSeen = new Set();
   p.shots = raw.shots.map(s => normaliseShot(s, p)).filter(Boolean).map(s => { if (shotSeen.has(s.id)) s.id = uid(); shotSeen.add(s.id); return s; });
+  p.shootOrder = Array.isArray(raw.shootOrder) ? raw.shootOrder.slice(0, LIMITS.shots) : null;
   sortShots(p);
   p.kit = {
     extra: [...new Set((Array.isArray(raw.kit?.extra) ? raw.kit.extra : []).filter(id => gearSeen.has(id)))],
@@ -126,11 +129,23 @@ export function normaliseProject(raw) {
   return p;
 }
 
-/** Shots are stored in one flat list, always grouped in scene order. Stable within a scene. */
+/**
+ * Shots are stored in one flat list, always grouped in scene order. Stable within a scene.
+ * Call this after anything that adds, removes or moves shots: it also keeps the shooting order complete.
+ */
 export function sortShots(p) {
   const order = new Map(p.scenes.map((s, i) => [s.id, i]));
   p.shots.sort((a, b) => order.get(a.sceneId) - order.get(b.sceneId));
+  if (p.shootOrder) completeShootOrder(p);
   return p;
+}
+
+/** Every shot once. A new one goes after the shot it follows in its scene, or last. */
+function completeShootOrder(p) {
+  const all = new Set(p.shots.map(s => s.id)), have = new Set(), out = [];
+  for (const id of p.shootOrder) if (all.has(id) && !have.has(id)) { have.add(id); out.push(id); }
+  if (have.size < all.size) p.shots.forEach((s, i) => { if (have.has(s.id)) return; const before = p.shots[i - 1]; if (before?.sceneId === s.sceneId) out.splice(out.indexOf(before.id) + 1, 0, s.id); else out.push(s.id); have.add(s.id); });
+  p.shootOrder = out;
 }
 
 /* ---------- v9–v42 ---------- */

@@ -2,10 +2,13 @@
  * data-axis on an ancestor says whether shots sit side by side ("x") or stacked ("y"). */
 import { edit, active } from '../store/store.js';
 import { moveShot, nudgeShot, sceneShots, findShot, canNudge } from '../model/project.js';
+import { moveShooting, nudgeShooting, canNudgeShooting } from '../model/shooting.js';
 
 const clear = () => document.querySelectorAll('.drop-before,.drop-after,.drop-in,.dragging').forEach(el => el.classList.remove('drop-before', 'drop-after', 'drop-in', 'dragging'));
 
-export function dragHandle(id) {
+/** `order` says which sequence the handle moves the shot in. The other one is never touched. */
+export function dragHandle(id, order = 'edit') {
+  const shoot = order === 'shoot';
   return {
     onPointerDown(e) {
       if (e.button) return;
@@ -28,6 +31,7 @@ export function dragHandle(id) {
         handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', end); handle.removeEventListener('pointercancel', end);
         if (ev.type === 'pointercancel' || !started || !target) return;
         edit(p => {
+          if (shoot) return moveShooting(p, [id], target.shot, target.after);
           if (target.scene) return moveShot(p, id, target.scene, Infinity);
           const t = findShot(p, target.shot); if (!t) return undefined;
           return moveShot(p, id, t.sceneId, sceneShots(p, t.sceneId).filter(s => s.id !== id).indexOf(t) + (target.after ? 1 : 0));
@@ -37,7 +41,7 @@ export function dragHandle(id) {
     },
     onKeyDown(e) {
       const d = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
-      if (d) { e.preventDefault(); if (canNudge(active(), id, d)) { edit(p => nudgeShot(p, id, d)); requestAnimationFrame(() => document.querySelector(`[data-shot="${id}"] .grip`)?.focus()); } }
+      if (d) { e.preventDefault(); if ((shoot ? canNudgeShooting : canNudge)(active(), id, d)) { edit(p => (shoot ? nudgeShooting : nudgeShot)(p, id, d)); requestAnimationFrame(() => document.querySelector(`[data-shot="${id}"] .grip`)?.focus()); } }
     },
   };
 }

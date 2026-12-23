@@ -18,7 +18,7 @@ for (const [size, options] of [['phone', PHONE], ['desktop', {}]]) {
     await go(p, 'gear/catalogue'); await p.getByLabel('Search the catalogue').fill('Zorblatt 9000'); await p.getByRole('button', { name: /^Add “Zorblatt/ }).click(); await seen(p, field(p, 'Kind'), 'Kind'); assert.equal(await field(p, 'Name').inputValue(), 'Zorblatt 9000');
   });
   run(`scenes and shots appear where you can see them (${size})`, options, async p => {
-    await create(p, 'Long', { shots: ['Opening'] }); for (const t of ['interview', 'product']) { await menu(p, new RegExp(`^Add .*${t}.* scene$`, 'i')); await top(p); }
+    await create(p, 'Long', { shots: ['Opening'] }); for (const t of ['Interview', 'Product study']) { await menu(p, 'Add a scene'); await p.getByRole('button', { name: 'Add ' + t }).click(); await seen(p, p.locator('section.scene').last(), t); await top(p); }
     await menu(p, 'Add a scene'); await p.locator('dialog input').fill('Finale'); await p.locator('dialog input').press('Enter'); await seen(p, p.locator('section.scene').last(), 'new scene');
     await top(p); await p.getByRole('link', { name: 'Add shot', exact: true }).click(); await p.locator('dialog input').fill('Drone reveal'); await p.locator('dialog input').press('Enter'); await p.locator('dialog footer .btn').click(); await seen(p, p.locator('.shot-row', { hasText: 'Drone reveal' }), 'new shot');
     await p.getByRole('button', { name: 'Actions for Finale' }).click(); await p.getByRole('button', { name: 'Duplicate', exact: true }).click(); await seen(p, p.locator('section.scene').last(), 'duplicated scene');

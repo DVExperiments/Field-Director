@@ -12,10 +12,11 @@ import { RECIPES } from '../data/editing.js';
 import { Practice } from './practice.js';
 import { Editing } from './editing.js';
 import { Portfolio } from './portfolio.js';
+import { Templates } from './templates.js';
 
 export function Library({ p, route }) {
-  const views = { shots: ShotTypes, techniques: Techniques, styles: Styles, practice: Practice, editing: Editing, portfolio: Portfolio }, tab = views[route.tab] ? route.tab : 'shots', View = views[tab];
-  return html`<main class="page library" id="main"><h1 class="sr">Library</h1><${Tabs} label="Library" current=${tab} items=${[['shots', 'Shot types'], ['techniques', 'Techniques'], ['styles', 'Styles'], ['practice', 'Practice'], ['editing', 'Editing'], ['portfolio', 'Portfolio']].map(([id, n]) => [id, n, href('library/' + id)])} /><${View} key=${tab} p=${p} route=${route} /></main>`;
+  const views = { shots: ShotTypes, templates: Templates, techniques: Techniques, styles: Styles, practice: Practice, editing: Editing, portfolio: Portfolio }, tab = views[route.tab] ? route.tab : 'shots', View = views[tab];
+  return html`<main class="page library" id="main"><h1 class="sr">Library</h1><${Tabs} label="Library" current=${tab} items=${[['shots', 'Shot types'], ['templates', 'Templates'], ['techniques', 'Techniques'], ['styles', 'Styles'], ['practice', 'Practice'], ['editing', 'Editing'], ['portfolio', 'Portfolio']].map(([id, n]) => [id, n, href('library/' + id)])} /><${View} key=${tab} p=${p} route=${route} /></main>`;
 }
 
 /* ---------- Shot types ---------- */

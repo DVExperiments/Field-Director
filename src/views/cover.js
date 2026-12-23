@@ -5,6 +5,7 @@ import { Button, FileButton, Sheet, Photo } from '../ui/parts.js';
 import { Icon } from '../ui/icons.js';
 import { state, updateProject, addImage, toast } from '../store/store.js';
 import { setCover } from '../model/schema.js';
+import { shootingShots } from '../model/shooting.js';
 import { COVERS, shotType } from '../data/shots.js';
 
 /** The chosen cover, or the picture of whatever is up next. */
@@ -12,9 +13,9 @@ export function coverOf(p) {
   if (p.cover === 'none') return {};
   if (p.cover === 'own') return { imageId: p.coverImageId };
   if (p.cover !== 'auto') { const slug = COVERS.find(c => c[0] === p.cover)?.[2]; if (slug) return { photo: slug }; }
-  const next = p.shots.find(s => !s.done && (s.photo || s.imageId)) || p.shots.find(s => s.photo || s.imageId);
+  const shots = shootingShots(p), next = shots.find(s => !s.done && (s.photo || s.imageId)) || shots.find(s => s.photo || s.imageId);
   if (next) return { photo: next.photo, imageId: next.imageId };
-  const first = p.shots.find(s => !s.done) || p.shots[0]; return first ? { photo: shotType(first.type).photos[0][0] } : {};
+  const first = shots.find(s => !s.done) || shots[0]; return first ? { photo: shotType(first.type).photos[0][0] } : {};
 }
 export const Cover = ({ p }) => { const c = coverOf(p), own = c.imageId && state.images[c.imageId]; return own ? html`<img src=${own} alt="" />` : c.photo ? html`<${Photo} id=${c.photo} alt="" fallback=${html`<${Icon} name="projects" />`} />` : html`<${Icon} name=${p.mode === 'photo' ? 'camera' : 'shoot'} />`; };
 export const coverName = p => (p.cover === 'own' ? 'Your photo' : COVERS.find(c => c[0] === p.cover)?.[1]);

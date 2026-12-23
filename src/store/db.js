@@ -36,6 +36,16 @@ export async function putProject(project, baseRev) {
   await done(tx);
   return conflict ? existing : null;
 }
+/** Templates are kept one to a record, under kv keys, so two tabs saving different ones cannot collide. */
+export const RESOURCE = 'resource:';
+export async function putResource(value, baseRev) {
+  const tx = (await open()).transaction('kv', 'readwrite', { durability: 'strict' }), store = tx.objectStore('kv'), key = RESOURCE + value.id;
+  const existing = (await promise(store.get(key)))?.value, conflict = existing && existing.rev !== baseRev;
+  if (!conflict) store.put({ key, value });
+  await done(tx);
+  return conflict ? existing : null;
+}
+export async function getKV(key) { return (await promise((await open()).transaction('kv').objectStore('kv').get(key)))?.value; }
 export async function putKV(key, value) { const tx = (await open()).transaction('kv', 'readwrite'); tx.objectStore('kv').put({ key, value }); await done(tx); }
 
 export async function getImages(ids) {
@@ -46,9 +56,10 @@ export async function getImages(ids) {
 export async function allImages() { const rows = await promise((await open()).transaction('images').objectStore('images').getAll()); return Object.fromEntries(rows.map(r => [r.id, r.data])); }
 
 /** All-or-nothing write used by migration, import and restore. */
-export async function putMany({ projects = [], images = {}, kv = {}, removeProjects = [] }) {
+export async function putMany({ projects = [], images = {}, kv = {}, removeProjects = [], removeKV = [] }) {
   const tx = (await open()).transaction(['projects', 'images', 'kv'], 'readwrite');
   for (const id of removeProjects) tx.objectStore('projects').delete(id);
+  for (const key of removeKV) tx.objectStore('kv').delete(key);
   for (const p of projects) tx.objectStore('projects').put(p);
   for (const [id, data] of Object.entries(images)) tx.objectStore('images').put({ id, data, at: Date.now() });
   for (const [key, value] of Object.entries(kv)) tx.objectStore('kv').put({ key, value });
